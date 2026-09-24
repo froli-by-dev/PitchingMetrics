@@ -10,60 +10,64 @@
 <body>
 
   <header>
-    <h1>⚾ Pitching<span>Metrics</span> Pro</h1>
-    <div id="status-badge" style="color: var(--success); font-weight: 600; font-size: 0.9rem;">● API Conectada</div>
+    <h1>Pitching<span>Metrics</span> Pro</h1>
+    <div id="status-badge" style="color: var(--success); font-weight: 600; font-size: 0.9rem;"></div>Sesion Iniciada</div>
   </header>
 
-  <div class="container">
+<main class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 20px; padding: 20px;">
+  
+  <!-- Columna 1: Panel de Control -->
+  <section class="card">
+    <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Panel de Control</h2>
     
-    <!-- Panel Izquierdo: Configuración y Carga -->
-    <aside class="card">
-      <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Panel de Control</h2>
+    <label style="display: block; font-size: 0.8rem; margin-bottom: 5px;">SELECCIONAR PITCHER</label>
+    <select id="pitcher-select" style="width: 100%; padding: 8px; border-radius: 6px; background: #161b22; color: white; border: 1px solid #30363d; margin-bottom: 15px;">
+      <option value="1">César Castillo (ID: 1)</option>
+    </select>
 
-      <div class="form-group">
-        <label for="pitcher-select">SELECCIONAR PITCHER</label>
-        <select id="pitcher-select">
-          <option value="1">César Castillo (ID: 1)</option>
-        </select>
-      </div>
+    <label style="display: block; font-size: 0.8rem; margin-bottom: 5px;">CARGAR VIDEO (.MP4)</label>
+    <input type="file" id="video-input" accept="video/mp4" style="width: 100%; margin-bottom: 20px; font-size: 0.85rem;">
 
-      <div class="form-group">
-        <label for="video-input">CARGAR VIDEO (.MP4)</label>
-        <input type="file" id="video-input" accept="video/mp4,video/mov">
-      </div>
+    <button id="btn-analyze" style="width: 100%; padding: 12px; background: #FF6B35; color: white; border: 1px solid #00D9FF; border-radius: 6px; font-weight: bold; cursor: pointer;">
+      Iniciar Análisis Biomecánico
+    </button>
+    <div id="loading-spinner" style="display: none; margin-top: 10px; font-size: 0.8rem; color: #8b949e; text-align: center;">
+      ⌛ Procesando biomecánica y generando video anotado...
+    </div>
+  </section>
 
-      <button id="btn-analyze">Iniciar Análisis Biomecánico</button>
+  <!-- Columna 2: Reproductor Biomecánico y Descarga -->
+  <section class="card">
+    <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Reproductor Biomecánico</h2>
+    
+    <video id="player" controls playsinline style="width: 100%; border-radius: 8px; background: black; min-height: 250px;">
+      Tu navegador no soporta la reproducción de video HTML5.
+    </video>
 
-      <div class="spinner" id="loading-spinner" style="display: none;">
-        ⌛ Procesando biomecánica y generando video anotado...
-      </div>
-    </aside>
+    <!-- Botón de Descarga Directa -->
+    <div style="margin-top: 15px; text-align: center;">
+      <a id="btn-download-video" href="#" download target="_blank" style="display: none; background: #238636; color: white; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: bold;">
+        ⬇️ Descargar Video Anotado (.mp4)
+      </a>
+    </div>
+  </section>
 
-    <!-- Panel Central: Reproductor de Video -->
-<!-- Reemplaza esta sección en index.html -->
-<section class="card">
-  <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Reproductor Biomecánico</h2>
-  <video id="player" controls autoplay muted playsinline style="width: 100%; border-radius: 8px; background: black; min-height: 250px;">
-    Tu navegador no soporta la reproducción de video HTML5.
-  </video>
-</section>
+  <!-- Columna 3: Diagnóstico Clínico -->
+  <section class="card">
+    <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Diagnóstico Clínico</h2>
+    
+    <h3 style="font-size: 0.95rem; color: #00D9FF; margin-bottom: 8px;"> Foot Strike (Contacto Inicial)</h3>
+    <div id="fs-metrics">
+      <p style="font-size: 0.85rem; opacity: 0.7;">Carga un video para mostrar métricas del Foot Strike.</p>
+    </div>
 
-    <!-- Panel Derecho: Diagnóstico Clínico y Métricas -->
-    <section class="card">
-      <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Diagnóstico Clínico</h2>
+    <h3 style="font-size: 0.95rem; color: #00D9FF; margin-top: 20px; margin-bottom: 8px;"> Release Point (Punto de Soltar)</h3>
+    <div id="rel-metrics">
+      <p style="font-size: 0.85rem; opacity: 0.7;">Carga un video para mostrar métricas del Release Point.</p>
+    </div>
+  </section>
 
-      <h3 style="font-size: 0.95rem; margin-top: 1rem;">🦶 Foot Strike (Contacto Inicial)</h3>
-      <div id="fs-metrics">
-        <p style="font-size: 0.85rem; opacity: 0.7;">Carga un video para mostrar métricas del Foot Strike.</p>
-      </div>
-
-      <h3 style="font-size: 0.95rem; margin-top: 1.5rem;">🎯 Release Point (Punto de Soltar)</h3>
-      <div id="rel-metrics">
-        <p style="font-size: 0.85rem; opacity: 0.7;">Carga un video para mostrar métricas del Release Point.</p>
-      </div>
-    </section>
-
-  </div>
+</main>
 
   <script>
     const API_URL = "http://127.0.0.1:8080";
@@ -76,91 +80,103 @@
     const fsContainer = document.getElementById("fs-metrics");
     const relContainer = document.getElementById("rel-metrics");
 
-    btnAnalyze.addEventListener("click", async () => {
-      const file = videoInput.files[0];
-      const pitcherId = pitcherSelect.value;
+    if (btnAnalyze) {
+      btnAnalyze.addEventListener("click", async () => {
+        console.log("Iniciando solicitud de análisis...");
+        const file = videoInput.files[0];
+        const pitcherId = pitcherSelect ? pitcherSelect.value : 1;
 
-      if (!file) {
-        alert("Por favor selecciona un archivo de video.");
+        if (!file) {
+          alert("Por favor selecciona un archivo de video.");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        btnAnalyze.disabled = true;
+        if (spinner) spinner.style.display = "block";
+
+        try {
+          const response = await fetch(`${API_URL}/analizar-video/${pitcherId}`, {
+            method: "POST",
+            body: formData
+          });
+
+          if (!response.ok) throw new Error("Error en el servidor al procesar el video");
+
+          const data = await response.json();
+          console.log("Respuesta recibida del Backend:", data);
+
+          // 1. Cargar y reproducir Video Anotado
+        const rawVideoPath = data.video_procesado_url || data.video_url || "";
+        if (rawVideoPath) {
+          const videoFilename = rawVideoPath.split('/').pop();
+          const directUrl = `${API_URL}/descargar-video/${videoFilename}`;
+
+          // Intentar reproducir en el elemento HTML
+          player.src = directUrl;
+          player.load();
+
+          // Habilitar el botón verde de descarga
+          const btnDownload = document.getElementById("btn-download-video");
+          if (btnDownload) {
+            btnDownload.href = directUrl;
+            btnDownload.style.display = "inline-block";
+          }
+        }
+
+          // 2. Extraer fases biomecánicas
+          const fases = data.fases_biomecanicas || data.fases || data;
+          const footStrikeData = fases.foot_strike || fases.footStrike || {};
+          const releasePointData = fases.release_point || fases.releasePoint || {};
+
+          // 3. Renderizar Métricas
+          renderMetrics(footStrikeData, fsContainer);
+          renderMetrics(releasePointData, relContainer);
+
+        } catch (err) {
+          alert("Ocurrió un error al procesar el video.");
+          console.error("Detalle del error:", err);
+        } finally {
+          btnAnalyze.disabled = false;
+          if (spinner) spinner.style.display = "none";
+        }
+      });
+    }
+
+    function renderMetrics(metricsObj, container) {
+      if (!container) return;
+      container.innerHTML = "";
+      
+      if (!metricsObj || typeof metricsObj !== "object" || Object.keys(metricsObj).length === 0) {
+        container.innerHTML = `<p style="font-size: 0.85rem; opacity: 0.7;">No hay datos disponibles para esta fase.</p>`;
         return;
       }
 
-      const formData = new FormData();
-      formData.append("file", file);
-
-      btnAnalyze.disabled = true;
-      spinner.style.display = "block";
-
-      try {
-        const response = await fetch(`${API_URL}/analizar-video/${pitcherId}`, {
-          method: "POST",
-          body: formData
-        });
-
-        if (!response.ok) throw new Error("Error en el servidor al procesar el video");
-
-        const data = await response.json();
-
-      // Cargar y reproducir Video anotado
-      const videoFilename = data.video_procesado.split('/').pop();
-      const videoSrc = `${API_URL}/descargar-video/${videoFilename}?t=${Date.now()}`;
-
-      // 1. Buscar el elemento <source> dentro del <video>
-      const sourceTag = player.querySelector('source');
-
-      if (sourceTag) {
-      sourceTag.src = videoSrc;
-      } else {
-      player.src = videoSrc;
+      for (const [key, item] of Object.entries(metricsObj)) {
+        const valor = item?.valor ?? item ?? "N/A";
+        const estado = item?.estado ?? "Procesado";
+        const rango = item?.rango_optimo ?? "N/A";
+        const evaluacion = item?.evaluacion ?? "";
+        const isOk = estado === "Excelente" || estado === "Óptimo";
+        const title = key.replace(/_/g, " ").toUpperCase();
+        
+        const html = `
+          <div class="metric-card ${isOk ? 'excellent' : 'risk'}" style="background: rgba(255,255,255,0.05); padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid ${isOk ? '#2ea44f' : '#d9381e'};">
+            <div class="metric-header" style="display: flex; justify-content: space-between; font-weight: bold; font-size: 0.85rem;">
+              <span>${title}</span>
+              <span>${valor}${typeof valor === 'number' ? '°' : ''}</span>
+            </div>
+            <div class="metric-desc" style="font-size: 0.75rem; margin-top: 4px; opacity: 0.8;">
+              ${rango !== 'N/A' ? `<strong>Rango Óptimo:</strong> ${rango} | ` : ''}<strong>Estado:</strong> ${estado}<br>
+              ${evaluacion ? `<em>${evaluacion}</em>` : ''}
+            </div>
+          </div>
+        `;
+        container.innerHTML += html;
       }
-
-// 2. IMPORTANTE: Recargar el reproductor para aplicar el nuevo src
-player.load();
-
-// 3. Reproducir el video
-player.play().catch(err => console.log('Error de reproducción:', err));
-        // Renderizar Métricas
-        renderMetrics(data.fases_biomecanicas.foot_strike, fsContainer);
-        renderMetrics(data.fases_biomecanicas.release_point, relContainer);
-
-      } catch (err) {
-        alert("Ocurrió un error al procesar el video.");
-        console.error(err);
-      } finally {
-        btnAnalyze.disabled = false;
-        spinner.style.display = "none";
-      }
-    });
-
-function renderMetrics(metricsObj, container) {
-  container.innerHTML = "";
-  
-  if (!metricsObj || typeof metricsObj !== "object" || Object.keys(metricsObj).length === 0) {
-    container.innerHTML = `<p style="font-size: 0.85rem; opacity: 0.7;">No hay datos disponibles para esta fase.</p>`;
-    return;
-  }
-
-  for (const [key, item] of Object.entries(metricsObj)) {
-    // Si item no es un objeto con propiedades, formateamos directamente
-    const valor = item?.valor ?? item ?? "N/A";
-    const estado = item?.estado ?? "Procesado";
-    const rango = item?.rango_optimo ?? "N/A";
-    const evaluacion = item?.evaluacion ?? "";
-    const isOk = estado === "Excelente" || estado === "Óptimo";
-    const title = key.replace(/_/g, " ").toUpperCase();
-    
-    const html = `
-      <div class="metric-card ${isOk ? 'excellent' : 'risk'}" style="background: rgba(255,255,255,0.05); padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid ${isOk ? '#2ea44f' : '#d9381e'};">
-        <div class="metric-header" style="display: flex; justify-content: space-between; font-weight: bold; font-size: 0.85rem;">
-          <span>${title}</span>
-          <span>${valor}${typeof valor === 'number' ? '°' : ''}</span>
-        </div>
-        <div class="metric-desc" style="font-size: 0.75rem; margin-top: 4px; opacity: 0.8;">
-          ${rango !== 'N/A' ? `<strong>Rango Óptimo:</strong> ${rango} | ` : ''}<strong>Estado:</strong> ${estado}<br>
-          ${evaluacion ? `<em>${evaluacion}</em>` : ''}
-        </div>
-      </div>
-    `;
-    container.innerHTML += html;
-  }
-}
+    }
+  </script>
+</body>
+</html>

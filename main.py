@@ -13,6 +13,17 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from passlib.context import CryptContext
 from datetime import datetime, timedelta
 from jose import jwt
+from fastapi.responses import FileResponse
+import os
+
+app = FastAPI()
+
+@app.get("/descargar-video/{filename}")
+async def descargar_video(filename: str):
+    video_path = os.path.join("videos_procesados", filename)
+    if os.path.exists(video_path):
+        return FileResponse(video_path, media_type="video/mp4")
+    return {"error": "Archivo no encontrado"}
 
 app = FastAPI()
 
@@ -155,7 +166,7 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
     # Encoder para video de salida (.mp4)
-    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+    fourcc = cv2.VideoWriter_fourcc(*'avc1')
     out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
 
     frames_data = []
