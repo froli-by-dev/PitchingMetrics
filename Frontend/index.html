@@ -131,28 +131,35 @@ player.play().catch(err => console.log('Error de reproducción:', err));
       }
     });
 
-    function renderMetrics(metricsObj, container) {
-      container.innerHTML = "";
-      for (const [key, item] of Object.entries(metricsObj)) {
-        const isOk = item.estado === "Excelente";
-        const title = key.replace(/_/g, " ").toUpperCase();
-        
-        const html = `
-          <div class="metric-card ${isOk ? 'excellent' : 'risk'}">
-            <div class="metric-header">
-              <span>${title}</span>
-              <span>${item.valor}°</span>
-            </div>
-            <div class="metric-desc">
-              <strong>Rango Óptimo:</strong> ${item.rango_optimo} | <strong>Estado:</strong> ${item.estado}<br>
-              <em>${item.evaluacion}</em>
-            </div>
-          </div>
-        `;
-        container.innerHTML += html;
-      }
-    }
-  </script>
+function renderMetrics(metricsObj, container) {
+  container.innerHTML = "";
+  
+  if (!metricsObj || typeof metricsObj !== "object" || Object.keys(metricsObj).length === 0) {
+    container.innerHTML = `<p style="font-size: 0.85rem; opacity: 0.7;">No hay datos disponibles para esta fase.</p>`;
+    return;
+  }
 
-</body>
-</html>
+  for (const [key, item] of Object.entries(metricsObj)) {
+    // Si item no es un objeto con propiedades, formateamos directamente
+    const valor = item?.valor ?? item ?? "N/A";
+    const estado = item?.estado ?? "Procesado";
+    const rango = item?.rango_optimo ?? "N/A";
+    const evaluacion = item?.evaluacion ?? "";
+    const isOk = estado === "Excelente" || estado === "Óptimo";
+    const title = key.replace(/_/g, " ").toUpperCase();
+    
+    const html = `
+      <div class="metric-card ${isOk ? 'excellent' : 'risk'}" style="background: rgba(255,255,255,0.05); padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid ${isOk ? '#2ea44f' : '#d9381e'};">
+        <div class="metric-header" style="display: flex; justify-content: space-between; font-weight: bold; font-size: 0.85rem;">
+          <span>${title}</span>
+          <span>${valor}${typeof valor === 'number' ? '°' : ''}</span>
+        </div>
+        <div class="metric-desc" style="font-size: 0.75rem; margin-top: 4px; opacity: 0.8;">
+          ${rango !== 'N/A' ? `<strong>Rango Óptimo:</strong> ${rango} | ` : ''}<strong>Estado:</strong> ${estado}<br>
+          ${evaluacion ? `<em>${evaluacion}</em>` : ''}
+        </div>
+      </div>
+    `;
+    container.innerHTML += html;
+  }
+}
