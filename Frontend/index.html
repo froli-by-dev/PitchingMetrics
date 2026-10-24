@@ -158,9 +158,18 @@ verificarAutenticacion();
           const videoFilename = rawVideoPath.split('/').pop();
           const directUrl = `${API_URL}/descargar-video/${videoFilename}`;
 
+          // Mostrar en consola para depuración
+          console.log("Cargando video desde:", directUrl);
+
           // Intentar reproducir en el elemento HTML
           player.src = directUrl;
           player.load();
+
+          // Manejar eventos del video para detectar errores
+          player.onerror = function() {
+            console.error("Error reproduciendo video. Verificar CORS y ruta del archivo.");
+            alert("No se pudo cargar el video. Revisa la consola para más detalles.");
+          };
 
           // Habilitar el botón verde de descarga
           const btnDownload = document.getElementById("btn-download-video");
@@ -168,6 +177,9 @@ verificarAutenticacion();
             btnDownload.href = directUrl;
             btnDownload.style.display = "inline-block";
           }
+        } else {
+          console.warn("No hay URL de video procesado en la respuesta");
+          alert("No se recibió URL de video procesado del servidor.");
         }
 
           // 2. Extraer fases biomecánicas
