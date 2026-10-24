@@ -15,6 +15,22 @@ from datetime import datetime, timedelta
 from jose import jwt
 from fastapi.responses import FileResponse
 import os
+import os
+import ssl
+from datetime import datetime, timedelta
+from fastapi import FastAPI, Depends, HTTPException, status, File, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import OAuth2PasswordRequestForm
+from pydantic import BaseModel
+from passlib.context import CryptContext
+import jwt
+
+
+
+
+
 
 app = FastAPI()
 
@@ -35,11 +51,51 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # Base de datos simulada (la contraseña real debe estar encriptada)
 db_usuarios = {
-    "admin@ejemplo.com": {
-        "email": "admin@ejemplo.com",
-        "hashed_password": pwd_context.hash("123456") 
+"cesarenriq1809@gmail.com": {
+        "username": "cesarenriq1809@gmail.com",
+        "full_name": "César Castillo",
+        "email": "cesarenriq1809@gmail.com",
+        "password": pwd_context.hash("123456"),  # Contraseña encriptada
+        "disabled": False,
     }
 }
+
+# --------------------------------------------------
+# Registro y Login de usuarios
+# --------------------------------------------------
+from pydantic import BaseModel
+
+class UsuarioRegistro(BaseModel):
+    email: str
+    password: str
+    nombre: str
+
+# Diccionario global en memoria para usuarios registrados
+usuarios_db = {
+    "cesar@gmail.com": {
+        "username": "cesar@gmail.com",
+        "full_name": "César Castillo",
+        "email": "cesar@gmail.com",
+        "password": pwd_context.hash("123456"),
+        "disabled": False
+    }
+}
+
+@app.post("/registro")
+async def registrar_usuario(usuario: UsuarioRegistro):
+    hashed_password = pwd_context.hash(usuario.password)
+    
+    usuarios_db[usuario.email] = {
+        "username": usuario.email,
+        "full_name": usuario.nombre,
+        "email": usuario.email,
+        "password": hashed_password,
+        "disabled": False
+    }
+    return {"mensaje": "Usuario registrado exitosamente", "email": usuario.email}
+#------------------------------------------------
+
+
 
 def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
@@ -50,17 +106,41 @@ def create_access_token(data: dict):
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
+from fastapi.security import OAuth2PasswordRequestForm
+
+from pydantic import BaseModel
+
+class LoginSchema(BaseModel):
+    email: str
+    password: str
+
 @app.post("/login")
-async def login(form_data: OAuth2PasswordRequestForm = Depends()):
-    user = db_usuarios.get(form_data.username)
-    if not user or not verify_password(form_data.password, user["hashed_password"]):
+async def login(datos: LoginSchema):
+    usuario = usuarios_db.get(datos.email)
+    if not usuario or not pwd_context.verify(datos.password, usuario["password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Correo o contraseña incorrectos",
-            headers={"WWW-Authenticate": "Bearer"},
+            detail="Correo o contraseña incorrectos"
         )
     
-    access_token = create_access_token(data={"sub": user["email"]})
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": usuario["email"]}, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}
+
+@app.post("/token")
+async def token(form_data: OAuth2PasswordRequestForm = Depends()):
+    usuario = usuarios_db.get(form_data.username)
+    if not usuario or not pwd_context.verify(form_data.password, usuario["password"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Correo o contraseña incorrectos"
+        )
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": usuario["email"]}, expires_delta=access_token_expires
+    )
     return {"access_token": access_token, "token_type": "bearer"}
 
 

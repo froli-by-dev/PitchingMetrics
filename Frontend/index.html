@@ -70,7 +70,51 @@
 </main>
 
   <script>
-    const API_URL = "http://127.0.0.1:8080";
+        // ============================================
+    // PROTECCIÓN DE RUTA - Verificar Token
+    // ============================================
+
+    const API_URL = "http://127.0.0.1:8000";
+
+    async function verificarAutenticacion() {
+        const token = localStorage.getItem('token');
+        
+        if (!token) {
+            // No hay token, redirigir a login
+            window.location.href = 'login.html';
+            return false;
+        }
+        
+        try {
+            // Verificar que el token sea válido
+            const response = await fetch(`${API_URL}/api/auth/me`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (!response.ok) {
+                // Token inválido o expirado
+                localStorage.removeItem('token');
+                localStorage.removeItem('token_type');
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            const user = await response.json();
+            console.log('✅ Usuario autenticado:', user.full_name);
+            return true;
+            
+        } catch (err) {
+            console.error('Error verificando autenticación:', err);
+            window.location.href = 'login.html';
+            return false;
+        }
+    }
+
+// Verificar autenticación cuando carga la página
+verificarAutenticacion();
 
     const btnAnalyze = document.getElementById("btn-analyze");
     const videoInput = document.getElementById("video-input");
