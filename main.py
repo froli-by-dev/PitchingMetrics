@@ -241,13 +241,17 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
     mp_drawing_styles = mp.solutions.drawing_styles
 
     cap = cv2.VideoCapture(input_path)
-    fps = int(cap.get(cv2.CAP_PROP_FPS)) or 30
+    fps_raw = cap.get(cv2.CAP_PROP_FPS)
+    fps_float = float(fps_raw) if fps_raw and fps_raw > 0 else None
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
     # Encoder para video de salida (.mp4)
     fourcc = cv2.VideoWriter_fourcc(*'avc1')
-    out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
+    out = cv2.VideoWriter(output_path, fourcc, fps_float if fps_float else 30, (width, height))
+
+    # FPS decimal desde cap.get; None si no es válido
+    # fps_float ya definido arriba con fps_raw
 
     frames_data = []
     temp_frames_cache = []
@@ -284,11 +288,43 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
                     codo_lanzador = [lm[mp_pose.PoseLandmark.RIGHT_ELBOW.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_ELBOW.value].y * height]
                     muneca_lanzadora = [lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].y * height]
                     tobillo_delantero = t_izq
+                    # Pierna delantera (lado opuesto al lanzador para propósitos de esta app: lanzador derecho = pierna izquierda)
+                    # Usamos pierna izquierda para lanzador derecho; si es lanzador izquierdo, usaríamos pierna derecha
+                    # Para simplificar: calcular ángulo de rodilla de la pierna del mismo lado del lanzador
+                    if lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].y < lm[mp_pose.PoseLandmark.LEFT_WRIST.value].y:
+                        # Lanzador derecho: pierna izquierda = t_izq, cadera_left, knee_left
+                        knee_angle = calcular_angulo_3puntos(
+                            [lm[mp_pose.PoseLandmark.LEFT_HIP.value].x * width, lm[mp_pose.PoseLandmark.LEFT_HIP.value].y * height],
+                            [lm[mp_pose.PoseLandmark.LEFT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_KNEE.value].y * height],
+                            [lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].y * height]
+                        )
+                    else:
+                        # Lanzador izquierdo: pierna derecha = t_der, cadera_right, knee_right
+                        knee_angle = calcular_angulo_3puntos(
+                            [lm[mp_pose.PoseLandmark.RIGHT_HIP.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_HIP.value].y * height],
+                            [lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].y * height],
+                            [lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].y * height]
+                        )
                 else:
                     hombro_lanzador, cadera_lanzador = h_izq, c_izq
                     codo_lanzador = [lm[mp_pose.PoseLandmark.LEFT_ELBOW.value].x * width, lm[mp_pose.PoseLandmark.LEFT_ELBOW.value].y * height]
                     muneca_lanzadora = [lm[mp_pose.PoseLandmark.LEFT_WRIST.value].x * width, lm[mp_pose.PoseLandmark.LEFT_WRIST.value].y * height]
                     tobillo_delantero = t_der
+                    # Pierna delantera: si lanzador derecho, pierna izquierda; si lanzador izquierdo, pierna derecha
+                    if lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].y < lm[mp_pose.PoseLandmark.LEFT_WRIST.value].y:
+                        # Lanzador derecho: pierna izquierda
+                        knee_angle = calcular_angulo_3puntos(
+                            [lm[mp_pose.PoseLandmark.LEFT_HIP.value].x * width, lm[mp_pose.PoseLandmark.LEFT_HIP.value].y * height],
+                            [lm[mp_pose.PoseLandmark.LEFT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_KNEE.value].y * height],
+                            [lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].y * height]
+                        )
+                    else:
+                        # Lanzador izquierdo: pierna derecha
+                        knee_angle = calcular_angulo_3puntos(
+                            [lm[mp_pose.PoseLandmark.RIGHT_HIP.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_HIP.value].y * height],
+                            [lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].y * height],
+                            [lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].y * height]
+                        )
 
                 ang_codo = calcular_angulo_3puntos(hombro_lanzador, codo_lanzador, muneca_lanzadora)
                 ang_hombro = calcular_angulo_3puntos(cadera_lanzador, hombro_lanzador, codo_lanzador)
@@ -302,8 +338,10 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
                     "inclinacion_torso": inc_torso,
                     "separacion_cadera_hombro": sep_cadera_hombro,
                     "distancia_zancada": dist_zancada,
+                    "angulo_rodilla": knee_angle,
                     "tobillo_y": tobillo_delantero[1],
-                    "muneca_x": muneca_lanzadora[0]
+                    "muneca_x": muneca_lanzadora[0],
+                    "tobillo_x": tobillo_delantero[0]
                 })
 
                 # Dibujar esqueleto de MediaPipe
@@ -325,6 +363,7 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
     # Identificar fases clave (Detección Cinemática Precisa)
     idx_fs = 0
     idx_rel = 0
+    tiempo_pie_aLiberacion = 0.0
     if frames_data:
         # Release Point: Punto de máximo avance horizontal de la muñeca
         munecas_x = [f["muneca_x"] for f in frames_data]
@@ -344,6 +383,10 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
             if frames_data[idx_fs]["tobillo_y"] < frames_data[idx_fs - 1]["tobillo_y"]:
                 idx_fs -= 1
 
+        # Tiempo entre contacto del pie y liberación (en segundos, 2 decimales)
+        # Si fps es inválido o el cálculo da negativo, None
+        tiempo_pie_a_liberacion = round((idx_rel - idx_fs) / fps_float, 2) if fps_float and (idx_rel - idx_fs) >= 0 else None
+
         # Renderizar etiquetas clave en los fotogramas correspondientes
         for idx, frame in enumerate(temp_frames_cache):
             if idx == idx_fs:
@@ -357,9 +400,9 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
     out.release()
 
     if not frames_data:
-        return None, None
+        return None, None, None
 
-    return frames_data[idx_fs], frames_data[idx_rel]
+    return frames_data[idx_fs], frames_data[idx_rel], tiempo_pie_a_liberacion
 
 
 # ==========================================
@@ -387,7 +430,7 @@ async def analizar_video(pitcher_id: int, file: UploadFile = File(...)):
         shutil.copyfileobj(file.file, buffer)
 
     try:
-        data_fs, data_rel = await run_in_threadpool(
+        data_fs, data_rel, tiempo_pie_a_liberacion = await run_in_threadpool(
             procesar_y_renderizar_video, temp_input_path, output_video_path
         )
     except Exception as e:
@@ -428,6 +471,12 @@ async def analizar_video(pitcher_id: int, file: UploadFile = File(...)):
             mensaje_bajo="Torso vertical alineado.",
             mensaje_alto="Inclinación lateral excesiva.",
             mensaje_ok="Excelente balance del tronco."
+        ),
+        "angulo_rodilla": evaluar_metrica(
+            data_fs["angulo_rodilla"], 85.0, 105.0,
+            mensaje_bajo="Rodilla muy flexionada en contacto.",
+            mensaje_alto="Rodilla casi extendida en contacto.",
+            mensaje_ok="Flexión de rodilla adecuada en el contacto del pie."
         )
     }
 
@@ -466,6 +515,7 @@ async def analizar_video(pitcher_id: int, file: UploadFile = File(...)):
         "pitcher_nombre": nombre_pitcher,
         "analisis_id": nuevo_analisis.id,
         "video_procesado_url": f"/descargar-video/{output_filename}",
+        "tiempo_pie_a_liberacion": tiempo_pie_a_liberacion,
         "fases_biomecanicas": {
             "foot_strike": evaluaciones_fs,
             "release_point": evaluaciones_release
