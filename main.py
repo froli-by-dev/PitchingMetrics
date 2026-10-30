@@ -241,14 +241,24 @@ def procesar_y_renderizar_video(input_path: str, output_path: str):
     mp_drawing_styles = mp.solutions.drawing_styles
 
     cap = cv2.VideoCapture(input_path)
+    if not cap.isOpened():
+        raise RuntimeError("No se pudo abrir el video de entrada")
+
     fps_raw = cap.get(cv2.CAP_PROP_FPS)
     fps_float = float(fps_raw) if fps_raw and fps_raw > 0 else None
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    if width <= 0 or height <= 0:
+        cap.release()
+        raise RuntimeError("El video de entrada tiene dimensiones inválidas")
 
     # Encoder para video de salida (.mp4)
     fourcc = cv2.VideoWriter_fourcc(*'avc1')
     out = cv2.VideoWriter(output_path, fourcc, fps_float if fps_float else 30, (width, height))
+    if not out.isOpened():
+        cap.release()
+        out.release()
+        raise RuntimeError("No se pudo inicializar el codificador H.264 (avc1)")
 
     # FPS decimal desde cap.get; None si no es válido
     # fps_float ya definido arriba con fps_raw
@@ -528,4 +538,8 @@ async def descargar_video(filename: str):
     file_path = os.path.join(OUTPUT_DIR, filename)
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="El archivo de video no existe")
-    return FileResponse(path=file_path, media_type="video/mp4", filename=filename)
+    return FileResponse(
+        path=file_path,
+        media_type="video/mp4",
+        headers={"Content-Disposition": "inline"},
+    )

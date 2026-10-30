@@ -11,7 +11,7 @@
 
 ## 2. Comandos de Compilación y Pruebas
 Usa exactamente estos comandos:
-- Levantar servidor de desarrollo: `uvicorn main:app --reload --port 8080`
+- Levantar servidor de desarrollo: `uvicorn main:app --reload --port 8000`
 - Instalar dependencias: `pip install -r requirements.txt` (si el archivo existe; si no, pregunta antes de crearlo).
 - Pruebas: si no hay suite de pruebas configurada, no inventes un comando; propón uno y espera confirmación.
 - Verifica siempre que el servidor arranca sin errores después de cada cambio en el backend.
