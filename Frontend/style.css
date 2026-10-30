@@ -31,6 +31,46 @@
   --warning: #FF6B35;
   --border: #2D3748;
   --border-light: rgba(0, 217, 255, 0.1);
+
+  /* Superficies y estados - Modo oscuro actual */
+  --input-bg: #090d16;
+  --select-bg: #161b22;
+  --select-border: #30363d;
+  --select-ink: #FFFFFF;
+  --video-bg: #000000;
+  --spinner-color: #8b949e;
+  --focus-bg: rgba(0, 217, 255, 0.02);
+  --text-on-accent: #FFFFFF;
+  --download-bg: #238636;
+
+  /* Métricas - Modo oscuro actual */
+  --metric-bg: rgba(255, 255, 255, 0.02);
+  --metric-hover: rgba(255, 107, 53, 0.05);
+  --metric-ok-bg: rgba(255, 255, 255, 0.05);
+  --metric-risk-bg: rgba(255, 255, 255, 0.05);
+  --metric-ok-border: #2ea44f;
+  --metric-risk-border: #d9381e;
+  --excellent-bg: rgba(0, 217, 255, 0.08);
+  --excellent-bg-hover: rgba(0, 217, 255, 0.12);
+  --risk-bg: rgba(255, 183, 3, 0.08);
+  --risk-bg-hover: rgba(255, 183, 3, 0.12);
+
+  /* Tablas, enlaces y badges - Modo oscuro actual */
+  --row-hover: rgba(255, 107, 53, 0.05);
+  --table-head-bg: rgba(0, 217, 255, 0.1);
+  --table-head-ink: #00D9FF;
+  --metric-value-color: #00D9FF;
+  --link-color: #00D9FF;
+  --link-hover: #00E5FF;
+  --accent-ink: #00D9FF;
+  --success-ink: #00D9FF;
+  --success-bg: rgba(0, 217, 255, 0.15);
+  --danger-bg: rgba(255, 183, 3, 0.15);
+  --warning-bg: rgba(255, 107, 53, 0.15);
+  --error-bg: rgba(255, 183, 3, 0.1);
+
+  /* Modal de tema */
+  --modal-backdrop: rgba(2, 6, 23, 0.65);
   
   /* Sombras con personalidad */
   --shadow-sm: 0 2px 8px rgba(255, 107, 53, 0.08);
@@ -65,6 +105,82 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+}
+
+/* ============================================
+   TEMA CLARO
+   ============================================ */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* Fondos y superficies */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F4F7FB;
+  --bg-card: #FFFFFF;
+
+  /* Acentos */
+  --accent: #00D9FF;
+  --accent-hover: #061530;
+  --accent-secondary: #0A1F44;
+  --accent-cyan: #00D9FF;
+
+  /* Texto */
+  --text-main: #0A0F1A;
+  --text-muted: #42526B;
+  --text-dark: #64748B;
+
+  /* Estados */
+  --success: #00D9FF;
+  --success-ink: #007A99;
+  --danger: #B42318;
+  --warning: #B45309;
+  --border: #D5DEE8;
+  --border-light: rgba(0, 217, 255, 0.35);
+
+  /* Sombras */
+  --shadow-sm: 0 2px 8px rgba(10, 31, 68, 0.08);
+  --shadow-md: 0 4px 16px rgba(10, 31, 68, 0.12);
+  --shadow-lg: 0 10px 30px rgba(10, 31, 68, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(0, 217, 255, 0.28);
+
+  /* Superficies */
+  --input-bg: #FFFFFF;
+  --select-bg: #FFFFFF;
+  --select-border: #D5DEE8;
+  --select-ink: #0A0F1A;
+  --video-bg: #0A1F44;
+  --spinner-color: #42526B;
+  --focus-bg: #F2FDFF;
+  --text-on-accent: #FFFFFF;
+  --download-bg: #0A1F44;
+
+  /* Métricas */
+  --metric-bg: #F4F7FB;
+  --metric-hover: rgba(10, 31, 68, 0.05);
+  --metric-ok-bg: #E6F9FF;
+  --metric-risk-bg: #FEF3E2;
+  --metric-ok-border: #00D9FF;
+  --metric-risk-border: #B42318;
+  --excellent-bg: #E6F9FF;
+  --excellent-bg-hover: #D6F4FF;
+  --risk-bg: #FEF3E2;
+  --risk-bg-hover: #FDE8C8;
+
+  /* Tablas, enlaces y badges */
+  --row-hover: rgba(10, 31, 68, 0.05);
+  --table-head-bg: #EAFBFF;
+  --table-head-ink: #0A1F44;
+  --metric-value-color: #0A1F44;
+  --link-color: #0A1F44;
+  --link-hover: #005F7A;
+  --accent-ink: #0A1F44;
+  --success-bg: #E6F9FF;
+  --danger-bg: rgba(180, 35, 24, 0.1);
+  --warning-bg: rgba(180, 83, 9, 0.1);
+  --error-bg: rgba(180, 35, 24, 0.08);
+
+  /* Modal de tema */
+  --modal-backdrop: rgba(10, 31, 68, 0.35);
 }
 
 /* ============================================
@@ -230,7 +346,7 @@ input[type="text"],
 textarea {
   width: 100%;
   padding: 0.75rem;
-  background-color: #090d16;
+  background-color: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text-main);
@@ -246,7 +362,7 @@ input:focus,
 textarea:focus {
   border-color: var(--accent-cyan);
   box-shadow: var(--shadow-focus);
-  background-color: rgba(0, 217, 255, 0.02);
+  background-color: var(--focus-bg);
 }
 
 /* ============================================
@@ -256,7 +372,7 @@ button {
   width: 100%;
   padding: 0.85rem;
   background-color: var(--accent);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
   border: none;
   border-radius: var(--radius-md);
   font-family: var(--font-body);
@@ -300,6 +416,94 @@ button:disabled {
   box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
 }
 
+html[data-theme="light"] .btn-secondary {
+  color: var(--accent);
+}
+
+html[data-theme="light"] .btn-secondary:hover {
+  background-color: var(--focus-bg);
+}
+
+/* Botón de cambio de tema */
+.theme-toggle {
+  margin-top: var(--spacing-md);
+  background-color: transparent;
+  color: var(--accent-ink);
+  border: 1px solid var(--accent-cyan);
+  box-shadow: none;
+}
+
+.theme-toggle:hover:not(:disabled) {
+  background-color: var(--focus-bg);
+  box-shadow: 0 0 0 3px var(--border-light);
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   MODAL DE SELECCIÓN DE TEMA
+   ============================================ */
+.theme-dialog {
+  width: min(440px, calc(100% - 2rem));
+  padding: 2rem;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.theme-dialog::backdrop {
+  background-color: var(--modal-backdrop);
+  backdrop-filter: blur(4px);
+}
+
+.theme-dialog h2 {
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--text-2xl);
+}
+
+.theme-dialog p {
+  margin-bottom: var(--spacing-lg);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.theme-dialog-actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.theme-dialog-actions button {
+  flex: 1;
+  padding: 0.85rem;
+}
+
+.theme-choice-light {
+  background-color: #FFFFFF;
+  color: #0A0F1A;
+  border: 1px solid #0A1F44;
+  box-shadow: none;
+}
+
+.theme-choice-dark {
+  background-color: #0F1419;
+  color: #E8E8E8;
+  border: 1px solid #00D9FF;
+  box-shadow: none;
+}
+
+.theme-choice-light:hover:not(:disabled) {
+  background-color: #F4F7FB;
+  box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.theme-choice-dark:hover:not(:disabled) {
+  background-color: #1A1F2E;
+  box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.3);
+  transform: translateY(-2px);
+}
+
 /* ============================================
    VIDEO & MEDIA
    ============================================ */
@@ -308,7 +512,7 @@ video {
   height: auto;
   max-height: 500px;
   border-radius: var(--radius-lg);
-  background-color: #000;
+  background-color: var(--video-bg);
   border: 1px solid var(--border);
   display: block;
 }
@@ -337,31 +541,31 @@ video {
   border-radius: var(--radius-md);
   margin-bottom: 0.8rem;
   border-left: 4px solid var(--border);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--metric-bg);
   transition: all 0.3s ease;
 }
 
 .metric-card:hover {
-  background: rgba(255, 107, 53, 0.05);
+  background: var(--metric-hover);
   border-left-color: var(--accent);
 }
 
 .metric-card.excellent {
   border-left-color: var(--success);
-  background: rgba(0, 217, 255, 0.08);
+  background: var(--excellent-bg);
 }
 
 .metric-card.excellent:hover {
-  background: rgba(0, 217, 255, 0.12);
+  background: var(--excellent-bg-hover);
 }
 
 .metric-card.risk {
   border-left-color: var(--danger);
-  background: rgba(255, 183, 3, 0.08);
+  background: var(--risk-bg);
 }
 
 .metric-card.risk:hover {
-  background: rgba(255, 183, 3, 0.12);
+  background: var(--risk-bg-hover);
 }
 
 .metric-header {
@@ -376,7 +580,7 @@ video {
 .metric-value {
   font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--accent-cyan);
+  color: var(--metric-value-color);
   font-size: 1.1rem;
   letter-spacing: 0.5px;
 }
@@ -453,17 +657,17 @@ video {
 }
 
 .badge-success {
-  background-color: rgba(0, 217, 255, 0.15);
-  color: var(--success);
+  background-color: var(--success-bg);
+  color: var(--success-ink);
 }
 
 .badge-danger {
-  background-color: rgba(255, 183, 3, 0.15);
+  background-color: var(--danger-bg);
   color: var(--danger);
 }
 
 .badge-warning {
-  background-color: rgba(255, 107, 53, 0.15);
+  background-color: var(--warning-bg);
   color: var(--warning);
 }
 
@@ -490,8 +694,8 @@ table {
 th {
   font-family: var(--font-display);
   font-weight: 600;
-  background-color: rgba(0, 217, 255, 0.1);
-  color: var(--accent-cyan);
+  background-color: var(--table-head-bg);
+  color: var(--table-head-ink);
   padding: var(--spacing-md);
   text-align: left;
   border-bottom: 2px solid var(--accent-cyan);
@@ -505,14 +709,14 @@ td {
 }
 
 tr:hover {
-  background-color: rgba(255, 107, 53, 0.05);
+  background-color: var(--row-hover);
 }
 
 /* ============================================
    LINKS
    ============================================ */
 a {
-  color: var(--accent-cyan);
+  color: var(--link-color);
   text-decoration: none;
   font-weight: 500;
   transition: all 0.3s ease;
@@ -520,7 +724,7 @@ a {
 }
 
 a:hover {
-  color: #00E5FF;
+  color: var(--link-hover);
   text-decoration: underline;
 }
 
@@ -531,7 +735,7 @@ a:hover {
 .text-accent-secondary { color: var(--accent-secondary); }
 .text-cyan { color: var(--accent-cyan); }
 .text-muted { color: var(--text-muted); }
-.text-success { color: var(--success); }
+.text-success { color: var(--success-ink); }
 .text-danger { color: var(--danger); }
 
 .bg-accent { background-color: var(--accent); }
@@ -693,7 +897,7 @@ textarea:focus-visible {
 .form-group input {
   width: 100%;
   padding: 0.875rem;
-  background-color: #090d16;
+  background-color: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text-main);
@@ -705,14 +909,14 @@ textarea:focus-visible {
 .form-group input:focus {
   border-color: var(--accent-cyan);
   box-shadow: var(--shadow-focus);
-  background-color: rgba(0, 217, 255, 0.02);
+  background-color: var(--focus-bg);
 }
 
 .login-card .btn-primary {
   width: 100%;
   padding: 1rem;
   background-color: var(--accent);
-  color: #FFFFFF;
+  color: var(--text-on-accent);
   border: none;
   border-radius: var(--radius-md);
   font-family: var(--font-body);
@@ -740,7 +944,7 @@ textarea:focus-visible {
   font-size: var(--text-sm);
   margin-top: 1rem;
   padding: 0.75rem;
-  background-color: rgba(255, 183, 3, 0.1);
+  background-color: var(--error-bg);
   border-left: 3px solid var(--danger);
   border-radius: var(--radius-sm);
   display: none;
@@ -759,14 +963,14 @@ textarea:focus-visible {
 }
 
 .register-link a {
-  color: var(--accent-cyan);
+  color: var(--link-color);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .register-link a:hover {
-  color: #00E5FF;
+  color: var(--link-hover);
   text-decoration: underline;
 }
 
@@ -782,5 +986,13 @@ textarea:focus-visible {
   
   .login-card h2 {
     font-size: var(--text-xl);
+  }
+
+  .theme-dialog {
+    padding: 1.5rem;
+  }
+
+  .theme-dialog-actions {
+    flex-direction: column;
   }
 }
