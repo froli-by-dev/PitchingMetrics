@@ -5,30 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PitchingMetrics Pro – Pitching Biomechanics Pro</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="shortcut icon" href="#">
+  <link rel="shortcut icon" href="#"> 
 </head>
-<body>
+<body style="background: #f4f8fc; color: #0d1117; margin: 0;">
 
-  <header>
-    <h1>Pitching<span>Metrics</span> Pro</h1>
+  <header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 64px; background: #ffffff; border-bottom: 1px solid #e8eef5; color: #4b5563; font-weight: 600; font-size: 1.05rem; box-shadow: none;">
+    <h1 style="color: #0d1117; font-size: 1.9rem; font-weight: 800; margin: 0;">Pitching<span style="color: #5ed6fc;">Metrics</span> Pro</h1>
     <div id="status-badge" style="color: var(--success); font-weight: 600; font-size: 0.9rem;"></div>Sesion Demo Iniciada</div>
   </header>
 
-<main class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 20px; padding: 20px;">
+<main class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; padding: 32px 20px; max-width: 1120px; margin: 0 auto; align-items: stretch;">
   
   <!-- Columna 1: Panel de Control -->
-  <section class="card">
-    <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Panel de Control</h2>
+  <section class="card" style="background: #ffffff; color: #0d1117; border: 1px solid #eef2f7; border-radius: 28px; padding: 32px; box-shadow: 0 8px 30px rgba(15, 40, 80, 0.06);">
+    <h2 style="font-size: 1.3rem; font-weight: 800; color: #0d1117; margin: 0 0 1.4rem 0; padding-bottom: 18px; border-bottom: 1px solid #e8eef5;">Panel de Control</h2>
     
-    <label style="display: block; font-size: 0.8rem; margin-bottom: 5px;">SELECCIONAR PITCHER</label>
-    <select id="pitcher-select" style="width: 100%; padding: 8px; border-radius: 6px; background: #161b22; color: white; border: 1px solid #30363d; margin-bottom: 15px;">
+    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #4b5563; margin-bottom: 8px;">SELECCIONAR PITCHER</label>
+    <select id="pitcher-select" style="width: 100%; padding: 14px 16px; border-radius: 14px; background: #f8fafc; color: #0d1117; border: 1px solid #5ed6fc; box-shadow: 0 0 0 3px rgba(94, 214, 252, 0.25); margin-bottom: 20px; font-size: 1rem; box-sizing: border-box;">
       <option value="1">César Castillo (ID: 1)</option>
     </select>
 
-    <label style="display: block; font-size: 0.8rem; margin-bottom: 5px;">CARGAR VIDEO (.MP4)</label>
-    <input type="file" id="video-input" accept="video/mp4" style="width: 100%; margin-bottom: 20px; font-size: 0.85rem;">
+    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #4b5563; margin-bottom: 8px;">CARGAR VIDEO (.MP4)</label>
+    <input type="file" id="video-input" accept="video/mp4" style="width: 100%; margin-bottom: 22px; font-size: 1rem; padding: 14px 16px; border: 1px solid #dfe5ec; border-radius: 14px; background: #f8fafc; color: #0d1117; box-sizing: border-box;">
 
-    <button id="btn-analyze" style="width: 100%; padding: 12px; background: #FF6B35; color: white; border: 1px solid #00D9FF; border-radius: 6px; font-weight: bold; cursor: pointer;">
+    <button id="btn-analyze" style="width: 100%; padding: 16px; background: #5ed6fc; color: #0d1117; border: none; border-radius: 999px; font-weight: 800; font-size: 1.05rem; cursor: pointer; box-shadow: 0 6px 18px rgba(94, 214, 252, 0.45);">
       Iniciar Análisis Biomecánico
     </button>
     <div id="loading-spinner" style="display: none; margin-top: 10px; font-size: 0.8rem; color: #8b949e; text-align: center;">
@@ -37,33 +37,33 @@
   </section>
 
   <!-- Columna 2: Reproductor Biomecánico y Descarga -->
-  <section class="card">
-    <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Reproductor Biomecánico</h2>
+  <section class="card" style="background: #ffffff; color: #0d1117; border: 1px solid #eef2f7; border-radius: 28px; padding: 32px; box-shadow: 0 8px 30px rgba(15, 40, 80, 0.06);">
+    <h2 style="font-size: 1.3rem; font-weight: 800; color: #0d1117; margin: 0 0 1.4rem 0; padding-bottom: 18px; border-bottom: 1px solid #e8eef5;">Reproductor Biomecánico</h2>
     
-    <video id="player" controls playsinline style="width: 100%; border-radius: 8px; background: black; min-height: 250px;">
+    <video id="player" controls playsinline style="width: 100%; border-radius: 20px; background: #2b2b2b; min-height: 250px; display: block;">
       Tu navegador no soporta la reproducción de video HTML5.
     </video>
 
     <!-- Botón de Descarga Directa -->
     <div style="margin-top: 15px; text-align: center;">
-      <a id="btn-download-video" href="#" download target="_blank" style="display: none; background: #238636; color: white; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: bold;">
-        ⬇️ Descargar Video Anotado (.mp4)
-      </a>
+        <a id="btn-download-video" href="#" download target="_blank" style="display: none; background: #ff981b; color: white; padding: 10px 16px; border-radius: 9999px; text-decoration: none; font-size: 0.85rem; font-weight: bold; box-shadow: 0 4px 12px rgba(255, 152, 27, 0.45);">
+          Descargar Vídeo
+        </a>
     </div>
   </section>
 
-  <!-- Columna 3: Diagnóstico Clínico -->
-  <section class="card">
-    <h2 style="font-size: 1.1rem; margin-bottom: 1.2rem;">Diagnóstico Clínico</h2>
+  <!-- Columna 3: Diagnóstico Clínico (ocupa todo el ancho abajo) --> 
+  <section class="card" style="grid-column: 1 / -1; background: #ffffff; color: #0d1117; border: 1px solid #eef2f7; border-radius: 28px; padding: 32px; box-shadow: 0 8px 30px rgba(15, 40, 80, 0.06);">
+    <h2 style="font-size: 1.3rem; font-weight: 800; color: #0d1117; margin: 0 0 1.4rem 0; padding-bottom: 18px; border-bottom: 1px solid #e8eef5;">Diagnóstico Clínico</h2>
     
-    <h3 style="font-size: 0.95rem; color: #00D9FF; margin-bottom: 8px;"> Foot Strike (Contacto Inicial)</h3>
-    <div id="fs-metrics">
-      <p style="font-size: 0.85rem; opacity: 0.7;">Carga un video para mostrar métricas del Foot Strike.</p>
+    <h3 style="font-size: 1.15rem; font-weight: 800; color: #0d1117; margin-bottom: 8px;"> Foot Strike (Contacto Inicial)</h3>
+    <div id="fs-metrics" style="color: #6b7280;">
+      <p style="font-size: 0.95rem; color: #8b949e;">Carga un video para mostrar métricas del Foot Strike.</p>
     </div>
 
-    <h3 style="font-size: 0.95rem; color: #00D9FF; margin-top: 20px; margin-bottom: 8px;"> Release Point (Punto de Soltar)</h3>
-    <div id="rel-metrics">
-      <p style="font-size: 0.85rem; opacity: 0.7;">Carga un video para mostrar métricas del Release Point.</p>
+    <h3 style="font-size: 1.15rem; font-weight: 800; color: #0d1117; margin-top: 20px; margin-bottom: 8px;"> Release Point (Punto de Soltar)</h3>
+    <div id="rel-metrics" style="color: #6b7280;">
+      <p style="font-size: 0.95rem; color: #8b949e;">Carga un video para mostrar métricas del Release Point.</p>
     </div>
   </section>
 
