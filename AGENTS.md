@@ -1,38 +1,47 @@
-# AGENTS.md - Guía para Asistentes de IA
+# AGENTS.md — Reglas de Desarrollo para PitchingMetrics
 
-## 1. Resumen del Proyecto
-- **Nombre:** PitchingMetrics Pro
-- **Propósito:** Crear una app funcional para analizar la biomecánica del picheo, calcular métricas y dar recomendaciones al atleta.
-- **Stack Tecnológico:**
-  - Backend: Python con FastAPI (servido con Uvicorn).
-  - Frontend: HTML y JavaScript (vanilla, sin framework ni paso de compilación).
-  - Base de datos: base de datos ligera en Python (confirmar motor exacto, p. ej. SQLite, antes de asumir uno).
-- **Entrada principal:** `main.py` (objeto `app`).
+## 1. Contexto del Proyecto
+- **Proyecto:** PitchingMetrics (plataforma de análisis biomecánico de pitcheo).
+- **Stack:** Backend en FastAPI (`FastAPI/`), procesamiento de video y biomecánica en Python (`analisis_video.py`), frontend estático en HTML/CSS/JS (`Frontend/`).
+- **Base de datos objetivo:** PostgreSQL (`pitchingmetrics`), esquema `pitching_metrics`, con las tablas:
+  - `pitching_metrics.organizations`
+  - `pitching_metrics.coaches`
+  - `pitching_metrics.pitchers`
+  - `pitching_metrics.analisis_biomecanico`
 
-## 2. Comandos de Compilación y Pruebas
-Usa exactamente estos comandos:
-- Levantar servidor de desarrollo: `uvicorn main:app --reload --port 8000`
-- Instalar dependencias: `pip install -r requirements.txt` (si el archivo existe; si no, pregunta antes de crearlo).
-- Pruebas: si no hay suite de pruebas configurada, no inventes un comando; propón uno y espera confirmación.
-- Verifica siempre que el servidor arranca sin errores después de cada cambio en el backend.
+---
 
-## 3. Estilo de Código y Convenciones
-- Escribe código limpio y modular; una responsabilidad por función o módulo.
-- **Python:** sigue PEP 8, usa type hints en funciones públicas, `snake_case` para funciones y variables, `PascalCase` para clases.
-- **JavaScript:** usa `const`/`let` (nunca `var`), `camelCase` para funciones y variables, módulos ES cuando sea posible.
-- **HTML/CSS:** estructura semántica, nombres de clases descriptivos en minúsculas con guiones.
-- Maneja siempre los errores: `try/except` en Python (captura excepciones específicas, no `except:` genérico) y `try/catch` en JavaScript.
-- Separa la lógica de cálculo de métricas biomecánicas de las rutas de la API, para poder probarla de forma independiente.
-- Comenta en español las fórmulas y los criterios biomecánicos (ángulos, velocidades, umbrales).
+## 2. ZONA PROTEGIDA — NO MODIFICAR (Regla Estricta)
+El módulo de análisis biomecánico funciona correctamente en producción/local y **NO debe ser alterado** durante tareas de base de datos, backend o frontend.
 
-## 4. Flujo de Trabajo (Git / PR)
-- No hagas commits directos a `main`.
-- Crea ramas descriptivas (ej. `fix/error-calculo-angulo`, `feat/nuevo-dashboard`).
-- Escribe mensajes de commit claros siguiendo Conventional Commits.
-- Haz cambios pequeños y enfocados; explica qué resolviste y por qué en cada commit o PR.
+### Archivos y lógicas estrictamente prohibidos de editar:
+- **`analisis_video.py`**: **PROHIBIDO modificar, refactorizar, formatear o cambiar rutas/importaciones internas.**[cite: 1]
+- **Lógica de visión por computadora y métricas:** No tocar detección de pose (MediaPipe/OpenCV), cálculo de ángulos articulares, fases del lanzamiento, renderizado de video ni generación de archivos en `videos_procesados/` o `FastAPI/videos_procesados/`[cite: 1].
+- **Contrato de salida del análisis:** Los diccionarios, JSON o valores numéricos que produce el análisis biomecánico son inmutables. La capa de base de datos debe adaptarse al formato que ya entrega el análisis, **nunca al revés**.
 
-## 5. Reglas de Seguridad y Restricciones
-- No expongas claves API ni subas archivos `.env` al repositorio.
-- No subas videos de atletas ni datos personales a Git; usa `.gitignore` para ellos.
-- Consulta antes de instalar nuevas librerías pesadas de terceros.
-- Consulta antes de cambiar el esquema de la base de datos o borrar datos existentes.
+> **Si una tarea de migración a PostgreSQL requiere cambiar cómo se guardan los resultados del análisis:**
+> Hazlo únicamente en la capa de persistencia (`base_de_datos.py`, `FastAPI/conexion_postgres.py` o el endpoint receptor en `FastAPI/main.py`) mediante funciones adaptadoras[cite: 1], sin tocar ni una sola línea de `analisis_video.py`[cite: 1].
+
+---
+
+## 3. Reglas para la Migración a PostgreSQL
+1. **Esquema explícito:** Todas las consultas SQL deben apuntar explícitamente al esquema `pitching_metrics` (ej. `pitching_metrics.analisis_biomecanico`) o asegurar el `search_path` en la conexión.
+2. **Archivos permitidos para edición en este sprint:**
+   - `FastAPI/conexion_postgres.py`[cite: 1]
+   - `FastAPI/main.py` (solo capa de endpoints/persistencia, sin alterar lógica de invocación de video)[cite: 1]
+   - `FastAPI/schemas.py` y `FastAPI/security.py`[cite: 1]
+   - `base_de_datos.py`[cite: 1]
+   - Nuevos scripts de migración en una carpeta dedicada (ej. `scripts/`).
+3. **Seguridad y credenciales:**
+   - Nunca escribir contraseñas, hosts o URLs de PostgreSQL directamente en el código. Leer siempre desde variables de entorno (`FastAPI/.env` / `.env`)[cite: 1].
+   - Nunca leer, imprimir ni exponer el contenido real de `.env`[cite: 1].
+4. **Integridad de datos:**
+   - No modificar ni borrar `pitching_app.db`[cite: 1]; tratarlo exclusivamente como fuente de solo lectura para migración.
+   - Respetar el orden de llaves foráneas al migrar: `organizations` -> `coaches` -> `pitchers` -> `analisis_biomecanico`.
+
+---
+
+## 4. Flujo de Trabajo Obligatorio del Agente
+1. **Plan antes de editar:** Antes de modificar cualquier archivo, presenta un plan claro indicando exactamente qué archivos se van a tocar y por qué, confirmando que `analisis_video.py` permanece intacto[cite: 1].
+2. **Cambios mínimos y enfocados:** No hagas limpiezas ni refactorizaciones no solicitadas en `Frontend/` ni en archivos fuera del alcance del sprint[cite: 1].
+3. **Verificación:** Al finalizar cambios en base de datos, verifica conexión, inserción y lectura sin romper los contratos JSON que consume `Frontend/`[cite: 1].
