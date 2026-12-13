@@ -1415,3 +1415,366 @@ button.btn-primary:hover, .btn-card-primary:hover {
 .dashboard-sidebar-card p, .diagnostic-desc {
   color: #54656f !important;
 }
+/* ============================================
+   LANDING PAGE INFO - PitchingMetrics Pro
+   ============================================ */
+
+/* Contenedor principal de la landing */
+.landing-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+/* Grid de dos columnas en landing */
+.landing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* COLUMNA IZQUIERDA: Propuesta de Valor */
+.landing-izquierda {
+  align-self: start;
+}
+
+.landing-izquierda h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #1E293B;
+  margin: 0 0 12px 0;
+}
+
+.landing-izquierda p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #54656f;
+  margin: 0 0 24px 0;
+}
+
+/* Tarjeta principal CTA */
+.cta-card {
+  background: #ffffff;
+  border: 1px solid #e2eef5;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cta-card .btn-crear-perfil {
+  width: 100%;
+  padding: 12px 1rem;
+  background: #00D8FF;
+  color: #111b21;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 216, 255, 0.3);
+  margin-bottom: 8px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.cta-card .btn-crear-perfil:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.cta-card .btn-crear-perfil:focus-visible {
+  outline: 2px solid #007791;
+  outline-offset: 2px;
+}
+
+.cta-card .micro-linea {
+  display: block;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+/* Enlace "Ver cómo funciona >" */
+.hero-link {
+  display: inline-block;
+  padding: 8px 16px;
+  background: transparent;
+  color: #00D8FF;
+  border: 1px solid #00D8FF;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+.hero-link:hover {
+  background: #00D8FF;
+  color: #111b21;
+}
+
+/* COLUMNA DERECHA: Vista previa modelo 2D */
+.landing-derecha {
+  align-self: start;
+  background: #ffffff;
+  border: 1px solid #e2eef5;
+  border-radius: 16px;
+  padding: 24px;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.landing-derecha h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1E293B;
+  margin: 0 0 20px 0;
+}
+
+/* Esqueleto articular ilustrativo */
+.esqueleto-articular {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.6/2.4;
+  background: #f8fafc;
+  border-radius: 12px;
+  margin: 0 0 20px 0;
+  overflow: hidden;
+  border: 1px solid #e2eef5;
+}
+
+.esqueleto-articular > div {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #00D8FF;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #00D8FF;
+}
+
+.art-hombro { top: 20%; left: 8%; }
+.art-codo { top: 40%; left: 22%; }
+.art-cadera { top: 50%; left: 38%; }
+.art-rodilla { top: 50%; left: 55%; }
+.art-tobillo { top: 50%; left: 72%; }
+
+.esqueleto-articular div.line {
+  position: absolute;
+  height: 4px;
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.line-h { top: 35%; left: 5%; right: 55%; }
+.line-c1 { top: 55%; left: 22%; right: 35%; }
+.line-c2 { top: 55%; left: 60%; right: 15%; }
+.line-t { top: 70%; left: 35%; right: 20%; }
+
+/* Selector de fases táctiles */
+.selector-fases {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.fase-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #64748f;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fase-btn:hover:not(.fase-activa) {
+  border-color: #00D8FF;
+  color: #1E293B;
+}
+
+.fase-btn.fase-activa {
+  background: #00D8FF;
+  color: #111b21;
+  border-color: #00D8FF;
+}
+
+.fase-btn:focus-visible {
+  outline: 2px solid #007791;
+  outline-offset: 2px;
+  background: #00D8FF;
+  color: #111b21;
+}
+
+/* Métricas de la fase */
+.metricas-fase {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 20px;
+  flex-grow: 1;
+}
+
+.metricas-fase .grid-metricas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 0.75rem;
+}
+
+.metricas-fase .grid-metricas div {
+  text-align: center;
+}
+
+.metricas-fase .grid-metricas div:first-child {
+  color: #94a3b8;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.metricas-fase .grid-metricas div:last-child {
+  color: #1E293B;
+  font-weight: 800;
+}
+
+/* Recomendación */
+.metricas-fase p {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-align: center;
+  margin: 0;
+}
+
+/* FOOTER DISCRETO */
+.footer-discreto {
+  background: #ffffff;
+  border-top: 1px solid #e8eef5;
+  padding: 24px;
+  margin-top: auto;
+}
+
+.footer-discreto .container-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.footer-discreto .texto-copy {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.footer-discreto nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.footer-discreto nav a {
+  text-decoration: none;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  transition: color 0.2s;
+}
+
+.footer-discreto nav a:hover {
+  color: #007791;
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .landing-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  
+  .hero-link {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.5rem; }
+  
+  header {
+    padding: 1rem 1.5rem;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  nav .navbar-links {
+    width: 100%;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  nav .btn-login {
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+  }
+  
+  .cta-card {
+    padding: 1.5rem;
+  }
+  
+  .selector-fases {
+    gap: 4px;
+  }
+  
+  .fase-btn {
+    padding: 0 8px;
+    font-size: 0.7rem;
+  }
+  
+  .metricas-fase .grid-metricas {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  
+  .footer-discreto .container-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  header {
+    padding: 0.75rem;
+  }
+  
+  .landing-izquierda h1 {
+    font-size: 1.5rem;
+  }
+  
+  .cta-card .btn-crear-perfil {
+    padding: 10px 0.75rem;
+    font-size: 0.875rem;
+  }
+  
+  .metricas-fase .grid-metricas {
+    grid-template-columns: 1fr;
+  }
+}
