@@ -161,8 +161,18 @@ app = FastAPI(
 from fastapi.staticfiles import StaticFiles
 
 # Servir archivos estáticos del frontend directamente desde la raíz
-app.mount("/frontend", StaticFiles(directory="Frontend", html=True), name="frontend")
-# Servir la carpeta de videos procesados
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+
+FRONTEND_DIR = BASE_DIR / "Frontend"
+VIDEOS_DIR = BASE_DIR / "videos_procesados"
+
+app.mount(
+    "/frontend",
+    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    name="frontend"
+)# Servir la carpeta de videos procesados
 app.mount("/videos_procesados", StaticFiles(directory="videos_procesados"), name="videos_procesados")
 
 # Permitir solicitudes desde cualquier frontend (HTML / JS / Web)
