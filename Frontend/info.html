@@ -1,80 +1,406 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PitchingMetrics Pro – Información</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+  <title>PitchingMetrics – Información</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style/style.css"></head>
 <body>
 
-  <!-- ENCABEZADO / NAVBAR (Estilo WhatsApp) -->
+  <!-- NAVBAR -->
   <header class="navbar">
-    <!-- Logo a la izquierda -->
-    <div class="navbar-logo">
-      <a href="#">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-          <path d="M2 12h20"></path>
-        </svg>
-        <span class="brand-title">PitchingMetrics</span>
-      </a>
-    </div>
+    <div class="navbar-container">
+      <!-- Izquierda: Logo -->
+      <div class="navbar-logo">
+        <a href="#">
+          <div class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+              <path d="M2 12h20"></path>
+            </svg>
+          </div>
+          <span class="brand-title">PitchingMetrics</span>
+        </a>
+      </div>
 
-    <!-- Enlaces de navegación centrales -->
-    <nav class="navbar-links">
-      <a href="#">Funciones</a>
-      <a href="#">Modelo 2D</a>
-      <a href="#">Blog</a>
-    </nav>
+      <!-- Centro: Enlaces de navegación -->
+      <nav class="navbar-links">
+        <a href="#que-es">¿Qué es?</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#modelo-2d">Modelo 2D</a>
+        <a href="#planes">Planes</a>
+      </nav>
 
-    <!-- Botones de acción a la derecha -->
-    <div class="navbar-actions">
-      <a href="#" class="btn-login">Iniciar Sesión</a>
+      <!-- Derecha: Acciones -->
+      <div class="navbar-actions">
+        <a href="#" class="btn-login">Iniciar Sesión</a>
+        <a href="#" class="btn-signup">Comenzar Gratis</a>
+      </div>
     </div>
   </header>
 
-  <!-- SECCIÓN PRINCIPAL / HERO -->
-  <main class="hero-section">
-    <div class="hero-container">
+  <!-- SECCIÓN 1: HERO MODERNO -->
+  <section class="hero-section">
+    <div class="container hero-grid">
       
-      <div class="hero-grid">
-        <!-- Columna Izquierda: Contenido e Información -->
-        <div class="hero-info">
-          <h1 class="hero-title">Analiza tu mecánica de pitcheo en 2D e incrementa tu nivel</h1>
-          
-          <p class="hero-description">
-            Mide ángulos, fases y evolución de cada lanzador con precisión biomecánica en cuentas para Academias, Coaches y Pitchers. Conecta con entrenadores, centraliza el seguimiento del rendimiento y recibe planes de ejercicios y nutrición adaptados a tu perfil.
+      <!-- Columna Izquierda -->
+      <div class="hero-info">
+        <div class="hero-pill">
+          <span class="pulse-dot"></span> Análisis Biomecánico con Visión por Computadora
+        </div>
+        
+        <h1 class="hero-title">
+          Domina tu mecánica de pitcheo y <span class="text-gradient">eleva tu velocidad</span>
+        </h1>
+        
+        <p class="hero-description">
+          Transforma videos grabados con tu camara en datos biomecánicos precisos. Detecta fases clave como el <em>Foot Strike</em>, mide ángulos articulares en tiempo real y optimiza tu rendimiento.
+        </p>
 
-          <!-- Tarjeta blanca de llamada a la acción -->
-          <div class="hero-card">
-            <p class="hero-card-subtitle">Inicia tu camino con PitchingMetrics y empieza a mejorar.</p>
-            <a href="#" class="btn-card-primary">Crear Perfil</a>
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <span class="card-tag">Plataforma Todo-en-Uno</span>
+            <h3>Empieza tu evaluación hoy</h3>
+            <p>Cuentas diseñadas para Pitchers, Coaches y Academias de alto rendimiento.</p>
           </div>
-
-          <!-- Enlace inferior -->
-          <a href="#" class="hero-link-browser">
-            Consultar planes de suscripción
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </a>
+          <div class="hero-card-actions">
+            <a href="#" class="btn-primary">
+              Crear Perfil
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
         </div>
 
-        <!-- Columna Derecha: Ilustración / Modelo 2D -->
-        <div class="hero-preview">
-          <div class="preview-box">
-            <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="5" r="2"></circle>
-              <path d="m9 20 3-6 3 6"></path>
-              <path d="m6 8 6 2 6-2"></path>
-              <path d="M12 10v4"></path>
+        <a href="#planes" class="hero-link-secondary">
+          Explorar planes de supscripcion
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+      </div>
+
+      <!-- Columna Derecha: Muñeco Biomecánico lanzando a la derecha -->
+      <div id="modelo-2d" class="hero-preview">
+        <div class="biomech-stage">
+          <div class="floating-metric metric-top">
+            <span class="metric-label">Ángulo de Codo Derecho</span>
+            <span class="metric-value">96.4° <small class="status-optimal">Óptimo</small></span>
+          </div>
+
+          <div class="skeleton-canvas">
+            <div class="scan-line"></div>
+            <svg viewBox="0 0 280 280" class="pitcher-svg">
+              <!-- Suelo / Lomita y línea de avance hacia la derecha -->
+              <line x1="20" y1="242" x2="260" y2="242" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+              <line x1="145" y1="20" x2="145" y2="262" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+              <!-- Flecha de dirección de lanzamiento (hacia la derecha) -->
+              <path d="M 190 42 L 245 42 M 237 36 L 246 42 L 237 48" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+              <!-- Esqueleto en cian (piernas, torso, brazo del guante) -->
+              <g stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <!-- Torso inclinado hacia el lanzamiento (derecha) -->
+                <line x1="142" y1="84" x2="132" y2="154" />
+                <!-- Línea de hombros -->
+                <line x1="122" y1="86" x2="162" y2="82" />
+                <!-- Línea de caderas -->
+                <line x1="114" y1="154" x2="146" y2="154" />
+                <!-- Brazo izquierdo (guante / balance hacia atrás-abajo) -->
+                <polyline points="122,86 98,112 84,136" />
+                <!-- Pierna delantera / zancada hacia la derecha -->
+                <polyline points="146,154 184,194 202,242" />
+                <!-- Pierna trasera empujando desde la izquierda -->
+                <polyline points="114,154 82,196 58,238" />
+              </g>
+
+              <!-- Brazo DERECHO en amarillo/dorado lanzando hacia la derecha -->
+              <g stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <polyline points="162,82 198,66 226,84" />
+                <!-- Arco angular en el codo derecho -->
+                <path d="M 186 72 A 14 14 0 0 1 206 72" stroke-width="2" />
+              </g>
+
+              <!-- Puntos articulares (Keypoints) -->
+              <g fill="#0F172A" stroke="#38BDF8" stroke-width="2.5">
+                <!-- Cabeza mirando hacia la derecha -->
+                <circle cx="148" cy="60" r="11" />
+                <!-- Hombro izquierdo y brazo guante -->
+                <circle cx="122" cy="86" r="4.5" />
+                <circle cx="98" cy="112" r="4" />
+                <circle cx="84" cy="136" r="4" />
+                <!-- Caderas y piernas -->
+                <circle cx="146" cy="154" r="4.5" />
+                <circle cx="114" cy="154" r="4.5" />
+                <circle cx="184" cy="194" r="4.5" />
+                <circle cx="202" cy="242" r="4.5" />
+                <circle cx="82" cy="196" r="4.5" />
+                <circle cx="58" cy="238" r="4.5" />
+              </g>
+
+              <!-- Articulaciones del brazo derecho en amarillo -->
+              <g fill="#0F172A" stroke="#FBBF24" stroke-width="2.5">
+                <circle cx="162" cy="82" r="5" />
+                <circle cx="198" cy="66" r="5" />
+                <circle cx="226" cy="84" r="5" />
+              </g>
             </svg>
+          </div>
+
+          <div class="floating-metric metric-bottom">
+            <div class="phase-badge">FASE DETECTADA: ARM COCKING / RELEASE →</div>
+            <div class="metric-row">
+              <div>
+                <span class="metric-label">Separación Cadera-Hombro</span>
+                <span class="metric-value">41.5°</span>
+              </div>
+              <div>
+                <span class="metric-label">Flexión Rodilla Delantera</span>
+                <span class="metric-value">142°</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
     </div>
-  </main>
+  </section>
+
+  <!-- SECCIÓN 2: ¿QUÉ ES PITCHINGMETRICS? -->
+  <section id="que-es" class="about-section">
+    <div class="container about-grid">
+      
+      <div class="about-intro">
+        <span class="section-eyebrow">¿Qué es PitchingMetrics?</span>
+        <h2 class="section-title">Tecnología de análisis biomecánico en tu bolsillo</h2>
+        <p class="section-subtitle">
+          Diseñamos un ecosistema integral donde el análisis de movimiento en 2D se conecta con la planificación física y el seguimiento histórico de cada atleta.
+        </p>
+        <div class="carousel-controls">
+          <button type="button" class="btn-circle" onclick="scrollCards('about-cards', -310)" aria-label="Anterior">←</button>
+          <button type="button" class="btn-circle" onclick="scrollCards('about-cards', 310)" aria-label="Siguiente">→</button>
+        </div>
+      </div>
+
+      <div class="cards-track" id="about-cards">
+        <article class="info-card">
+          <div>
+            <div class="card-badge">ATLETAS</div>
+            <h3>Pitchers</h3>
+            <p>Sube tus sesiones desde el bullpen o juego, visualiza tus ángulos clave cuadro por cuadro, compara tu evolución mecánica mes a mes y utiliza la planificación de desarrollo personalizada.</p>
+          </div>
+          <a href="#" class="card-action-btn">Explorar perfil Pitcher <span>→</span></a>
+        </article>
+
+        <article class="info-card">
+          <div>
+            <div class="card-badge">ENTRENADORES</div>
+            <h3>Coaches</h3>
+            <p>Gestiona el roster completo de tus lanzadores, sigue el proceso de desarrollo de tus pitchers, detecta asimetrías o riesgos de lesión a tiempo y asigna rutinas correctivas personalizadas.</p>
+          </div>
+          <a href="#" class="card-action-btn">Herramientas de Coach <span>→</span></a>
+        </article>
+
+        <article class="info-card">
+          <div>
+            <div class="card-badge">ORGANIZACIONES</div>
+            <h3>Para Academias</h3>
+            <p>Gestiona toda la red de Coaches y Pitchers, genera reportes profesionales para scouts, obten PitchingMetrics Pro para sus pitchers, desarrolla talentos para tu academia y mucho más.</p>
+          </div>
+          <a href="#" class="card-action-btn">Soluciones para Academias <span>→</span></a>
+        </article>
+
+        <article class="info-card">
+          <div>
+            <div class="card-badge">RENDIMIENTO</div>
+            <h3>Salud y Nutrición</h3>
+            <p>Complementa tu desarrollo con planes de recuperacion, fortalecimiento, fases de carga progresiva y guía de alimentación.</p>
+          </div>
+          <a href="#" class="card-action-btn">Ver planes integrales <span>→</span></a>
+        </article>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: FUNCIONES -->
+  <section id="funciones" class="features-section">
+    <div class="container features-grid">
+      
+      <div class="features-intro">
+        <span class="section-eyebrow">Funciones</span>
+        <h2 class="section-title">Todo lo que puedes lograr en la plataforma</h2>
+        <p class="section-subtitle">
+          Conoce las herramientas diseñadas para llevar cada lanzamiento al máximo nivel técnico.
+        </p>
+        <div class="carousel-controls">
+          <button type="button" class="btn-circle" onclick="scrollCards('features-cards', -270)" aria-label="Anterior">←</button>
+          <button type="button" class="btn-circle" onclick="scrollCards('features-cards', 270)" aria-label="Siguiente">→</button>
+        </div>
+      </div>
+
+      <div class="features-track" id="features-cards">
+        <div class="feature-item">
+          <div class="feature-visual bg-navy">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="visual-tag">IA Pose 2D</span>
+          </div>
+          <h4>Detección de Angulos Articulares</h4>
+          <p>Identificación automática del instante exacto de las fases de la cadena cinética como medición precisa de abducción de hombro, flexión de codo, inclinación de tronco y rodilla.</p>
+          <a href="#" class="text-link">Más información <span>›</span></a>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-visual bg-slate">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span class="visual-tag">Cinemática</span>
+          </div>
+          <h4>Recomendaciones y planes de desarrollo</h4>
+          <p>Recibe recomendaciones personalizadas basadas en tu mecanica y objetivos de mejora.</p>
+          <a href="#" class="text-link">Más información <span>›</span></a>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-visual bg-blue">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span class="visual-tag">Analytics</span>
+          </div>
+          <h4>Historial y Evolución</h4>
+          <p>Gráficas comparativas de tus sesiones para validar si los ajustes mecánicos funcionan.</p>
+          <a href="#" class="text-link">Más información <span>›</span></a>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-visual bg-indigo">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span class="visual-tag">Side-by-Side</span>
+          </div>
+          <h4>Comparador de Video</h4>
+          <p>El modelo utiliza la comparacion con otro lanzamiento para analizar diferencias en la mecanica.</p>
+          <a href="#" class="text-link">Más información <span>›</span></a>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-visual bg-dark-gold">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="visual-tag">Reportes</span>
+          </div>
+          <h4>Fichas y Planes</h4>
+          <p>Exporta resúmenes técnicos y accede a planes de acondicionamiento y nutrición.</p>
+          <a href="#" class="text-link">Más información <span>›</span></a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: FOOTER ESTILO WHATSAPP -->
+  <footer id="planes" class="wa-footer">
+    <div class="wa-footer-container">
+      <div class="wa-footer-main">
+        
+        <!-- Columna Marca y Botón -->
+        <div class="wa-footer-brand">
+          <a href="#" class="wa-brand-link">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+              <path d="M2 12h20"></path>
+            </svg>
+            <span>PitchingMetrics</span>
+          </a>
+          <a href="#" class="wa-footer-btn">Crear Perfil ›</a>
+        </div>
+
+        <!-- 4 Columnas de Enlaces -->
+        <div class="wa-footer-columns">
+          <div class="wa-col">
+            <h4>Qué hacemos</h4>
+            <ul>
+              <li><a href="#funciones">Funciones</a></li>
+              <li><a href="#modelo-2d">Modelo 2D</a></li>
+              <li><a href="#que-es">Para Pitchers</a></li>
+              <li><a href="#que-es">Para Academias</a></li>
+            </ul>
+          </div>
+
+          <div class="wa-col">
+            <h4>Quiénes somos</h4>
+            <ul>
+              <li><a href="#que-es">Sobre nosotros</a></li>
+              <li><a href="#">Metodología</a></li>
+              <li><a href="#">Planes y precios</a></li>
+              <li><a href="#">Blog</a></li>
+            </ul>
+          </div>
+
+          <div class="wa-col">
+            <h4>Usar PitchingMetrics</h4>
+            <ul>
+              <li><a href="#">Iniciar sesión</a></li>
+              <li><a href="#">Crear cuenta</a></li>
+              <li><a href="#">Guía de video</a></li>
+              <li><a href="#">Panel de coach</a></li>
+            </ul>
+          </div>
+
+          <div class="wa-col">
+            <h4>¿Necesitas ayuda?</h4>
+            <ul>
+              <li><a href="#">Contáctanos</a></li>
+              <li><a href="#">Centro de ayuda</a></li>
+              <li><a href="#">Seguridad y datos</a></li>
+              <li><a href="#">Soporte técnico</a></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="wa-footer-divider"></div>
+
+      <!-- Fila Inferior -->
+      <div class="wa-footer-bottom">
+        <div class="wa-legal-group">
+          <span class="wa-copyright">2026 © PitchingMetrics</span>
+          <a href="#">Condiciones y Política de privacidad</a>
+          <a href="#">Mapa del sitio</a>
+        </div>
+
+        <div class="wa-bottom-right">
+          <div class="wa-socials">
+            <a href="#" aria-label="X">𝕏</a>
+            <a href="#" aria-label="YouTube">▶</a>
+            <a href="#" aria-label="Instagram">◎</a>
+            <a href="#" aria-label="LinkedIn">in</a>
+          </div>
+
+          <div class="wa-lang-select">
+            <select aria-label="Seleccionar idioma">
+              <option value="es" selected>Español</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function scrollCards(containerId, distance) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      if (maxScroll <= 0) return;
+
+      const target = Math.max(0, Math.min(maxScroll, container.scrollLeft + distance));
+      container.scrollTo({
+        left: target,
+        behavior: 'smooth'
+      });
+    }
+  </script>
 
 </body>
 </html>

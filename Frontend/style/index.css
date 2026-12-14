@@ -1,0 +1,1184 @@
+
+/* =====================================================
+   PITCHINGMETRICS PRO
+   DASHBOARD DESIGN SYSTEM
+===================================================== */
+
+
+/* =====================================================
+   1. VARIABLES
+===================================================== */
+
+:root {
+    --navy: #0c1b30;
+    --navy-light: #152c49;
+
+    --blue: #078bcf;
+    --blue-light: #22b8f0;
+    --cyan: #5ed6fc;
+
+    --background: #edf5fd;
+    --surface: #ffffff;
+    --surface-soft: #f8fbfe;
+
+    --text: #0c1b30;
+    --text-secondary: #526780;
+    --text-muted: #8b9aae;
+
+    --border: #e6edf5;
+
+    --success: #159b68;
+    --success-bg: #e9f8f0;
+
+    --danger: #d64c55;
+    --danger-bg: #fff0f0;
+
+    --shadow:
+        0 12px 35px rgba(15, 40, 80, 0.06);
+
+    --radius: 22px;
+}
+
+
+/* =====================================================
+   2. RESET AND GLOBAL
+===================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.dashboard-body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    color: var(--text);
+
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(94, 214, 252, 0.10),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #e8f4ff 0%,
+            #f5f9ff 55%,
+            #edf5fd 100%
+        );
+}
+
+
+/* =====================================================
+   3. HEADER
+===================================================== */
+
+.dashboard-header {
+    width: 100%;
+    min-height: 82px;
+
+    padding: 0 6%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: rgba(255, 255, 255, 0.96);
+
+    border-bottom: 1px solid var(--border);
+
+    box-shadow: 0 3px 15px rgba(20, 50, 80, 0.025);
+}
+
+.dashboard-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+
+    color: var(--navy);
+
+    text-decoration: none;
+
+    font-size: 20px;
+    font-weight: 850;
+    letter-spacing: -0.8px;
+}
+
+.brand-icon {
+    width: 37px;
+    height: 37px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--navy);
+    color: var(--cyan);
+
+    border-radius: 11px;
+}
+
+.brand-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 15px;
+
+    background: #f0f9f5;
+
+    border: 1px solid #d8f0e3;
+    border-radius: 30px;
+
+    color: #26845d;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+
+    background: #22b477;
+
+    border-radius: 50%;
+
+    box-shadow: 0 0 0 4px rgba(34, 180, 119, 0.10);
+}
+
+
+/* =====================================================
+   4. MAIN CONTAINER
+===================================================== */
+
+.dashboard-container {
+    width: 100%;
+    max-width: 1320px;
+
+    margin: 0 auto;
+
+    padding: 55px 35px 25px;
+}
+
+
+/* =====================================================
+   5. INTRODUCTION
+===================================================== */
+
+.dashboard-intro {
+    margin-bottom: 36px;
+}
+
+.intro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 8px 13px;
+
+    border-radius: 30px;
+
+    background: rgba(12, 27, 48, 0.07);
+
+    color: #304964;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+
+    margin-bottom: 17px;
+}
+
+.intro-dot {
+    width: 8px;
+    height: 8px;
+
+    background: var(--blue-light);
+
+    border-radius: 50%;
+
+    box-shadow: 0 0 0 4px rgba(34, 184, 240, 0.13);
+}
+
+.dashboard-intro h1 {
+    margin: 0;
+
+    font-size: clamp(32px, 4vw, 43px);
+
+    line-height: 1.15;
+    letter-spacing: -1.9px;
+
+    font-weight: 850;
+
+    color: var(--navy);
+}
+
+.dashboard-intro h1 span {
+    color: var(--blue);
+}
+
+.dashboard-intro p {
+    max-width: 650px;
+
+    margin: 13px 0 0;
+
+    font-size: 14px;
+    line-height: 1.75;
+
+    color: var(--text-secondary);
+}
+
+
+/* =====================================================
+   6. DASHBOARD GRID
+===================================================== */
+
+.dashboard-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 0.92fr)
+        minmax(0, 1.08fr);
+
+    align-items: stretch;
+
+    gap: 25px;
+}
+
+
+/* =====================================================
+   7. GENERAL CARDS
+===================================================== */
+
+.card {
+    min-width: 0;
+
+    padding: 30px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+
+    transition:
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+.card:hover {
+    box-shadow: 0 16px 40px rgba(15, 40, 80, 0.09);
+}
+
+
+/* =====================================================
+   8. SECTION HEADINGS
+===================================================== */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    margin-bottom: 23px;
+}
+
+.section-icon {
+    width: 43px;
+    height: 43px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--blue);
+
+    background: #eaf7ff;
+
+    border: 1px solid #d9efff;
+
+    border-radius: 13px;
+}
+
+.section-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.section-heading h2 {
+    margin: 0;
+
+    color: var(--navy);
+
+    font-size: 18px;
+    font-weight: 800;
+
+    letter-spacing: -0.5px;
+}
+
+.section-heading p {
+    margin: 5px 0 0;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.card-divider {
+    height: 1px;
+
+    width: 100%;
+
+    background: var(--border);
+
+    margin-bottom: 25px;
+}
+
+
+/* =====================================================
+   9. FORM ELEMENTS
+===================================================== */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    color: #344b65;
+
+    font-size: 10px;
+    font-weight: 850;
+
+    letter-spacing: 0.8px;
+}
+
+#pitcher-select {
+    width: 100%;
+    height: 51px;
+
+    padding: 0 15px;
+
+    border: 1px solid #dfe8f2;
+
+    border-radius: 12px;
+
+    background: var(--surface-soft);
+
+    color: var(--navy);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    outline: none;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+#pitcher-select:focus {
+    border-color: var(--blue);
+
+    box-shadow: 0 0 0 4px rgba(7, 139, 207, 0.10);
+}
+
+
+/* =====================================================
+   10. VIDEO UPLOAD
+===================================================== */
+
+.upload-group {
+    margin-bottom: 26px;
+}
+
+.upload-box {
+    position: relative;
+
+    min-height: 105px;
+
+    padding: 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    border: 1.5px dashed #b9d7ec;
+
+    border-radius: 15px;
+
+    background: #f7fbff;
+
+    transition: all 0.2s ease;
+}
+
+.upload-box:hover {
+    border-color: var(--blue);
+
+    background: #f0f9ff;
+}
+
+.upload-icon {
+    width: 43px;
+    height: 43px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    background: #e4f5ff;
+
+    border-radius: 12px;
+
+    color: var(--blue);
+}
+
+.upload-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.upload-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+}
+
+.upload-text strong {
+    font-size: 12px;
+    color: var(--navy);
+}
+
+.upload-text span {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+#video-input {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+
+    cursor: pointer;
+}
+
+.upload-box:focus-within {
+    outline: 3px solid rgba(7, 139, 207, 0.15);
+}
+
+
+/* =====================================================
+   11. ANALYSIS BUTTON
+===================================================== */
+
+.btn-analyze {
+    width: 100%;
+    min-height: 53px;
+
+    padding: 14px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    border: none;
+
+    border-radius: 50px;
+
+    background: var(--navy);
+
+    color: white;
+
+    font-family: inherit;
+
+    font-size: 13px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    box-shadow: 0 7px 20px rgba(12, 27, 48, 0.15);
+
+    transition: all 0.25s ease;
+}
+
+.btn-analyze svg {
+    width: 17px;
+    height: 17px;
+
+    transition: transform 0.2s ease;
+}
+
+.btn-analyze:hover:not(:disabled) {
+    background: #087eb7;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 9px 23px rgba(8, 126, 183, 0.20);
+}
+
+.btn-analyze:hover:not(:disabled) svg {
+    transform: translateX(4px);
+}
+
+.btn-analyze:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-analyze:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   12. LOADING SPINNER
+===================================================== */
+
+.loading-spinner {
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-top: 18px;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    line-height: 1.5;
+
+    text-align: center;
+}
+
+.spinner {
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+
+    border: 2px solid #d6eaf6;
+    border-top-color: var(--blue);
+
+    border-radius: 50%;
+
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =====================================================
+   13. CONTROL NOTE
+===================================================== */
+
+.control-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+
+    margin-top: 23px;
+    padding: 13px;
+
+    border-radius: 11px;
+
+    background: #f5f9fd;
+
+    color: #75869b;
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.control-note span {
+    color: var(--blue);
+    font-weight: 800;
+}
+
+
+/* =====================================================
+   14. VIDEO PLAYER
+===================================================== */
+
+.player-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.video-container {
+    width: 100%;
+
+    flex: 1;
+
+    min-height: 250px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #091629;
+
+    border-radius: 17px;
+
+    overflow: hidden;
+}
+
+#player {
+    display: block;
+
+    width: 100%;
+    max-height: 430px;
+
+    min-height: 250px;
+
+    object-fit: contain;
+
+    background: #091629;
+
+    border-radius: 17px;
+}
+
+.video-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-top: 18px;
+}
+
+.video-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.video-status-dot {
+    width: 7px;
+    height: 7px;
+
+    background: #9aaabd;
+
+    border-radius: 50%;
+}
+
+
+/* =====================================================
+   15. DOWNLOAD BUTTON
+===================================================== */
+
+.download-container {
+    display: flex;
+    justify-content: flex-end;
+}
+
+#btn-download-video {
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 17px;
+
+    border-radius: 30px;
+
+    background: var(--blue);
+
+    color: white;
+
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 750;
+
+    box-shadow: 0 4px 12px rgba(7, 139, 207, 0.16);
+
+    transition: all 0.2s ease;
+}
+
+#btn-download-video svg {
+    width: 15px;
+    height: 15px;
+}
+
+#btn-download-video:hover {
+    background: var(--navy);
+
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   16. DIAGNOSIS CARD
+===================================================== */
+
+.diagnosis-card {
+    margin-top: 26px;
+}
+
+.diagnosis-heading {
+    margin-bottom: 23px;
+}
+
+.phase-section {
+    padding: 5px 0 20px;
+}
+
+.phase-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    margin-bottom: 19px;
+}
+
+.phase-number {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    background: #eaf7ff;
+
+    color: var(--blue);
+
+    border-radius: 11px;
+
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.phase-heading h3 {
+    margin: 0;
+
+    color: var(--navy);
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.phase-heading p {
+    margin: 4px 0 0;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+}
+
+.phase-divider {
+    height: 1px;
+
+    background: var(--border);
+
+    margin: 5px 0 22px;
+}
+
+
+/* =====================================================
+   17. METRICS CONTAINER
+===================================================== */
+
+.metrics-container {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 13px;
+}
+
+
+/* =====================================================
+   18. DYNAMIC METRIC CARDS
+===================================================== */
+
+.metric-card {
+    min-width: 0;
+
+    padding: 17px;
+
+    margin: 0 !important;
+
+    background: #f8fbfe !important;
+
+    border: 1px solid var(--border);
+
+    border-left: 4px solid var(--success) !important;
+
+    border-radius: 13px !important;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 18px rgba(20, 50, 80, 0.06);
+}
+
+.metric-card.excellent {
+    border-left-color: var(--success) !important;
+    background: #f3fbf7 !important;
+}
+
+.metric-card.risk {
+    border-left-color: var(--danger) !important;
+    background: #fff8f8 !important;
+}
+
+.metric-header {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: flex-start;
+
+    gap: 12px;
+
+    font-size: 12px !important;
+    font-weight: 750 !important;
+
+    color: var(--navy);
+}
+
+.metric-title {
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 0.4px;
+
+    color: #526780;
+}
+
+.metric-value {
+    flex-shrink: 0;
+
+    color: var(--navy);
+
+    font-size: 19px;
+    font-weight: 850;
+
+    letter-spacing: -0.6px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.metric-desc {
+    margin-top: 10px !important;
+
+    color: var(--text-secondary);
+
+    font-size: 10px !important;
+
+    line-height: 1.8;
+
+    opacity: 1 !important;
+}
+
+.metric-desc strong {
+    color: #405773;
+    font-weight: 750;
+}
+
+.metric-evaluation {
+    margin: 8px 0 0;
+
+    color: #60738b;
+
+    font-size: 10px;
+    line-height: 1.65;
+    font-style: italic;
+}
+
+.no-metrics {
+    grid-column: 1 / -1;
+
+    color: var(--text-muted);
+
+    font-size: 12px;
+
+    padding: 10px 0;
+}
+
+
+/* =====================================================
+   19. EMPTY STATE
+===================================================== */
+
+.empty-state {
+    min-height: 95px;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 18px;
+
+    border: 1px dashed #dce7f1;
+
+    border-radius: 13px;
+
+    background: #fafcff;
+}
+
+.empty-icon {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 11px;
+
+    background: #eaf7ff;
+
+    color: var(--blue);
+
+    font-size: 22px;
+}
+
+.empty-state p {
+    margin: 0;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* =====================================================
+   20. FOOTER
+===================================================== */
+
+.dashboard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 28px 3px 15px;
+
+    color: #8998aa;
+
+    font-size: 10px;
+}
+
+.dashboard-footer span:first-child {
+    color: #425771;
+
+    font-weight: 800;
+}
+
+
+/* =====================================================
+   21. TABLET
+===================================================== */
+
+@media (max-width: 950px) {
+
+    .dashboard-container {
+        padding: 40px 25px 20px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .player-card {
+        min-height: 440px;
+    }
+
+    .video-container {
+        min-height: 300px;
+    }
+
+    #player {
+        min-height: 300px;
+    }
+
+}
+
+
+/* =====================================================
+   22. MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .dashboard-header {
+        min-height: 72px;
+
+        padding: 0 19px;
+    }
+
+    .dashboard-brand {
+        font-size: 16px;
+    }
+
+    .brand-icon {
+        width: 33px;
+        height: 33px;
+    }
+
+    .header-status {
+        padding: 8px 10px;
+
+        font-size: 9px;
+    }
+
+    .dashboard-container {
+        padding: 35px 15px 15px;
+    }
+
+    .dashboard-intro {
+        margin-bottom: 27px;
+    }
+
+    .dashboard-intro h1 {
+        font-size: 32px;
+    }
+
+    .dashboard-intro p {
+        font-size: 12px;
+    }
+
+    .card {
+        padding: 21px 17px;
+
+        border-radius: 18px;
+    }
+
+    .section-heading h2 {
+        font-size: 16px;
+    }
+
+    .section-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .upload-box {
+        padding: 15px;
+    }
+
+    .btn-analyze {
+        font-size: 11px;
+    }
+
+    .player-card {
+        min-height: auto;
+    }
+
+    .video-container {
+        min-height: 220px;
+    }
+
+    #player {
+        min-height: 220px;
+    }
+
+    .video-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .download-container {
+        width: 100%;
+    }
+
+    #btn-download-video {
+        width: 100%;
+    }
+
+    .metrics-container {
+        grid-template-columns: 1fr;
+    }
+
+    .metric-card {
+        padding: 15px;
+    }
+
+    .dashboard-footer {
+        flex-direction: column;
+        text-align: center;
+
+        padding-top: 25px;
+    }
+
+}
+
+
+/* =====================================================
+   23. ACCESSIBILITY
+===================================================== */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(7, 139, 207, 0.35);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
