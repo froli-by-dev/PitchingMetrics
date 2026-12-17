@@ -1,7 +1,6 @@
 import cv2
 import mediapipe as mp
 import numpy as np
-from datetime import datetime
 from base_de_datos import SessionLocal, Pitcher, AnalisisBiomecanico
 
 # ==========================================
@@ -147,7 +146,6 @@ if angulos_registrados:
     if pitcher:
         nuevo_analisis = AnalisisBiomecanico(
             pitcher_id=pitcher.id,
-            fecha=datetime.now(),
             angulo_codo=angulo_minimo,
             angulo_hombro=angulo_maximo,
             sugerencia=sugerencia
@@ -156,7 +154,7 @@ if angulos_registrados:
         session.commit()
 
         print("\n================ RESULTADO DE LA EVALUACIÓN ================")
-        print(f" Pitcher: {pitcher.nombre}")
+        print(f" Pitcher: {pitcher.full_name}")
         print(f" Flexión mínima del codo: {angulo_minimo}°")
         print(f" Extensión máxima del codo: {angulo_maximo}°")
         print(f" Recomendación: {sugerencia}")

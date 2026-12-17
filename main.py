@@ -1,555 +1,1238 @@
+
 import os
-import ssl
 import shutil
 import cv2
 import mediapipe as mp
 import numpy as np
-from datetime import datetime
-from fastapi import FastAPI, UploadFile, File, HTTPException
+
+from pathlib import Path
+from datetime import datetime, timedelta
+from uuid import uuid4, UUID
+
+from fastapi import (
+    FastAPI,
+    UploadFile,
+    File,
+    HTTPException,
+    Depends,
+    status
+)
+
+from security import (
+    verify_password,
+    get_password_hash,
+    create_access_token,
+    decode_access_token,
+    get_current_user
+)
+
+
 from fastapi.responses import FileResponse
 from fastapi.concurrency import run_in_threadpool
-from fastapi import FastAPI, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
-from passlib.context import CryptContext
-from datetime import datetime, timedelta
-from jose import jwt
-from fastapi.responses import FileResponse
-import os
-import os
-import ssl
-from datetime import datetime, timedelta
-from fastapi import FastAPI, Depends, HTTPException, status, File, UploadFile
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
+
 from pydantic import BaseModel
 from passlib.context import CryptContext
-import jwt
+from jose import jwt
 
+from pydantic import BaseModel, EmailStr, Field
+from typing import Optional, Literal
+from datetime import date
+from sqlalchemy.exc import IntegrityError
 
+from base_de_datos import (
+    SessionLocal,
+    Pitcher,
+    Coach,
+    Organization,
+    AccountUsername,
+    AccountEmail,
+    AnalisisBiomecanico,
+)
 
+# ==========================================================
+# 1. CONFIGURACIÓN GENERAL
+# ==========================================================
 
+BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIR = BASE_DIR / "Frontend"
+VIDEOS_DIR = BASE_DIR / "videos_procesados"
 
+VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI()
+SECRET_KEY = os.getenv("SECRET_KEY")
 
-@app.get("/descargar-video/{filename}")
-async def descargar_video(filename: str):
-    video_path = os.path.join("videos_procesados", filename)
-    if os.path.exists(video_path):
-        return FileResponse(video_path, media_type="video/mp4")
-    return {"error": "Archivo no encontrado"}
+if not SECRET_KEY:
+    SECRET_KEY = "CAMBIAR_ESTA_CLAVE_ANTES_DE_PRODUCCION"
 
-app = FastAPI()
-
-SECRET_KEY = "tu_clave_secreta_super_segura"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+CONFIDENCE_THRESHOLD = 0.65
 
-# Base de datos simulada (la contraseña real debe estar encriptada)
-db_usuarios = {
-"cesarenriq1809@gmail.com": {
-        "username": "cesarenriq1809@gmail.com",
-        "full_name": "César Castillo",
-        "email": "cesarenriq1809@gmail.com",
-        "password": pwd_context.hash("123456"),  # Contraseña encriptada
-        "disabled": False,
-    }
-}
+# Configuración de la dirección del lanzamiento en el video.
+# "max": el movimiento progresa hacia la derecha.
+# "min": el movimiento progresa hacia la izquierda.
+RELEASE_DIRECTION = "max"
 
-# --------------------------------------------------
-# Registro y Login de usuarios
-# --------------------------------------------------
-from pydantic import BaseModel
-
-class UsuarioRegistro(BaseModel):
-    email: str
-    password: str
-    nombre: str
-
-# Diccionario global en memoria para usuarios registrados
-usuarios_db = {
-    "cesar@gmail.com": {
-        "username": "cesar@gmail.com",
-        "full_name": "César Castillo",
-        "email": "cesar@gmail.com",
-        "password": pwd_context.hash("123456"),
-        "disabled": False
-    }
-}
-
-@app.post("/registro")
-async def registrar_usuario(usuario: UsuarioRegistro):
-    hashed_password = pwd_context.hash(usuario.password)
-    
-    usuarios_db[usuario.email] = {
-        "username": usuario.email,
-        "full_name": usuario.nombre,
-        "email": usuario.email,
-        "password": hashed_password,
-        "disabled": False
-    }
-    return {"mensaje": "Usuario registrado exitosamente", "email": usuario.email}
-#------------------------------------------------
-
-
-
-def verify_password(plain_password, hashed_password):
-    return pwd_context.verify(plain_password, hashed_password)
-
-def create_access_token(data: dict):
-    to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
-from fastapi.security import OAuth2PasswordRequestForm
-
-from pydantic import BaseModel
-
-class LoginSchema(BaseModel):
-    email: str
-    password: str
-
-@app.post("/login")
-async def login(datos: LoginSchema):
-    usuario = usuarios_db.get(datos.email)
-    if not usuario or not pwd_context.verify(datos.password, usuario["password"]):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Correo o contraseña incorrectos"
-        )
-    
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": usuario["email"]}, expires_delta=access_token_expires
-    )
-    return {"access_token": access_token, "token_type": "bearer"}
-
-@app.post("/token")
-async def token(form_data: OAuth2PasswordRequestForm = Depends()):
-    usuario = usuarios_db.get(form_data.username)
-    if not usuario or not pwd_context.verify(form_data.password, usuario["password"]):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Correo o contraseña incorrectos"
-        )
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": usuario["email"]}, expires_delta=access_token_expires
-    )
-    return {"access_token": access_token, "token_type": "bearer"}
-
-
-ssl._create_default_https_context = ssl._create_unverified_context
-
-from base_de_datos import SessionLocal, Pitcher, AnalisisBiomecanico, Base, engine
-
-Base.metadata.create_all(engine)
-
-from fastapi.middleware.cors import CORSMiddleware
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto"
+)
 
 app = FastAPI(
     title="API de Biomecánica de Pitching Pro",
-    description="Analizador biomecánico profesional para pitchers de béisbol, utilizando visión por computadora y aprendizaje automático.",
-    version="3.6.0"
+    description="Analizador biomecánico para pitchers mediante visión por computadora.",
+    version="3.8.0"
 )
 
-from fastapi.staticfiles import StaticFiles
 
-# Servir archivos estáticos del frontend directamente desde la raíz
-from pathlib import Path
+# ==========================================================
+# 2. ARCHIVOS ESTÁTICOS Y CORS
+# ==========================================================
 
-BASE_DIR = Path(__file__).resolve().parent
-
-FRONTEND_DIR = BASE_DIR / "Frontend"
-VIDEOS_DIR = BASE_DIR / "videos_procesados"
+if not FRONTEND_DIR.exists():
+    raise RuntimeError(
+        f"No se encontró la carpeta Frontend: {FRONTEND_DIR}"
+    )
 
 app.mount(
     "/frontend",
     StaticFiles(directory=str(FRONTEND_DIR), html=True),
     name="frontend"
-)# Servir la carpeta de videos procesados
-app.mount("/videos_procesados", StaticFiles(directory="videos_procesados"), name="videos_procesados")
+)
 
-# Permitir solicitudes desde cualquier frontend (HTML / JS / Web)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"]
 )
 
-# Carpeta para almacenar videos procesados
-OUTPUT_DIR = "videos_procesados"
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+# ==========================================================
+# 3. AUTENTICACIÓN TEMPORAL
+# ==========================================================
+
+# Este diccionario conserva temporalmente el comportamiento
+# de tu versión anterior. No es autenticación PostgreSQL.
+# No utilizarlo como sistema definitivo de cuentas.
 
 
-# ==========================================
-# CÁLCULOS MATEMÁTICOS Y BIOMECÁNICOS
-# ==========================================
+# ==========================================================
+# 3. REGISTRO Y AUTENTICACIÓN POSTGRESQL
+# ==========================================================
+
+class UsuarioRegistro(BaseModel):
+    account_type: Literal["pitcher", "coach", "academy"]
+
+    username: str = Field(min_length=3, max_length=40)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=72)
+
+    # Datos de pitcher
+    full_name: Optional[str] = None
+    birth_date: Optional[date] = None
+    height_cm: Optional[float] = None
+    weight_kg: Optional[float] = None
+    throwing_hand: Optional[Literal["left", "right"]] = None
+    experience_level: Optional[str] = None
+
+    # Datos de coach
+    specialization: Optional[str] = None
+    experience_years: Optional[int] = Field(default=None, ge=0, le=100)
+
+    # Datos de academia
+    organization_name: Optional[str] = None
+    description: Optional[str] = None
+
+
+class LoginSchema(BaseModel):
+    username: str
+    password: str
+
+
+
+def buscar_cuenta_por_username(db, username):
+
+    registro = (
+        db.query(AccountUsername)
+        .filter(AccountUsername.username == username)
+        .first()
+    )
+
+    if not registro:
+        return None, None
+
+    modelos = {
+        "pitcher": Pitcher,
+        "coach": Coach,
+        "academy": Organization
+    }
+
+    modelo = modelos.get(registro.account_type)
+
+    if not modelo:
+        return None, None
+
+    cuenta = (
+        db.query(modelo)
+        .filter(modelo.id == registro.account_id)
+        .first()
+    )
+
+    return cuenta, registro.account_type
+
+
+@app.post("/registro", status_code=201)
+def registrar_usuario(usuario: UsuarioRegistro):
+    
+
+    db = SessionLocal()
+
+    try:
+        username = usuario.username.strip().lower()
+        email = str(usuario.email).strip().lower()
+
+        if not username.replace("_", "").replace("-", "").isalnum():
+            raise HTTPException(
+                status_code=400,
+                detail="El username solo puede contener letras, números, guiones y guiones bajos."
+            )
+
+        if db.query(AccountUsername).filter(
+            AccountUsername.username == username
+        ).first():
+            raise HTTPException(
+                status_code=409,
+                detail="Este username ya está registrado."
+            )
+        if db.query(AccountEmail).filter(
+            AccountEmail.email == email
+        ).first():
+        
+            raise HTTPException(
+            status_code=409,
+            detail="Este correo electrónico ya está registrado."
+        )
+
+        # Generar hash de contraseña.
+        password_hash = get_password_hash(usuario.password)
+
+        # ------------------------------------------
+        # CREAR PITCHER
+        # ------------------------------------------
+
+        if usuario.account_type == "pitcher":
+
+            if not usuario.full_name:
+                raise HTTPException(
+                    status_code=400,
+                    detail="El nombre completo es obligatorio."
+                )
+
+            if not usuario.throwing_hand:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Debes seleccionar la mano lanzadora."
+                )
+
+            cuenta = Pitcher(
+                username=username,
+                email=email,
+                password_hash=password_hash,
+                full_name=usuario.full_name.strip(),
+                birth_date=usuario.birth_date,
+                height_cm=usuario.height_cm,
+                weight_kg=usuario.weight_kg,
+                throwing_hand=usuario.throwing_hand,
+                experience_level=usuario.experience_level,
+                account_status="active"
+            )
+
+        # ------------------------------------------
+        # CREAR COACH
+        # ------------------------------------------
+
+        elif usuario.account_type == "coach":
+
+            if not usuario.full_name:
+                raise HTTPException(
+                    status_code=400,
+                    detail="El nombre completo es obligatorio."
+                )
+
+            if not usuario.specialization:
+                raise HTTPException(
+                    status_code=400,
+                    detail="La especialización es obligatoria."
+                )
+
+            cuenta = Coach(
+                username=username,
+                email=email,
+                password_hash=password_hash,
+                full_name=usuario.full_name.strip(),
+                specialization=usuario.specialization.strip(),
+                experience_years=usuario.experience_years,
+                account_status="active"
+            )
+
+        # ------------------------------------------
+        # CREAR ACADEMIA
+        # ------------------------------------------
+
+        elif usuario.account_type == "academy":
+
+            if not usuario.organization_name:
+                raise HTTPException(
+                    status_code=400,
+                    detail="El nombre de la academia es obligatorio."
+                )
+
+            cuenta = Organization(
+                username=username,
+                email=email,
+                password_hash=password_hash,
+                organization_name=usuario.organization_name.strip(),
+                description=usuario.description,
+                account_status="active"
+            )
+
+        # ------------------------------------------
+        # GUARDAR CUENTA Y USERNAME
+        # ------------------------------------------
+
+        db.add(cuenta)
+        db.flush()
+
+        registro_username = AccountUsername(
+            username=username,
+            account_type=usuario.account_type,
+            account_id=cuenta.id
+        )
+
+        db.add(registro_username)
+        registro_email = AccountEmail(
+            email=email,
+            account_type=usuario.account_type,
+            account_id=cuenta.id
+        )
+
+        db.add(registro_email)
+
+        db.commit()
+
+        return {
+            "mensaje": "Cuenta creada exitosamente.",
+            "account_type": usuario.account_type,
+            "account_id": str(cuenta.id),
+            "username": username
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="No se pudo registrar la cuenta. Comprueba que los datos no estén duplicados."
+        )
+
+    except Exception as e:
+        db.rollback()
+        print("ERROR REAL AL REGISTRAR:", repr(e))
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+    )
+
+    finally:
+        db.close()
+
+
+
+@app.post("/login")
+def login(datos: LoginSchema):
+
+    db = SessionLocal()
+
+    try:
+        username = datos.username.strip().lower()
+
+        cuenta, account_type = buscar_cuenta_por_username(
+            db,
+            username
+        )
+
+        if (
+            not cuenta
+            or cuenta.account_status != "active"
+            or not verify_password(
+                datos.password,
+                cuenta.password_hash
+            )
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Username o contraseña incorrectos."
+            )
+
+        access_token = create_access_token({
+            "sub": str(cuenta.id),
+            "account_type": account_type,
+            "username": username
+        })
+
+        return {
+            "access_token": access_token,
+            "token_type": "bearer",
+            "account_type": account_type,
+            "account_id": str(cuenta.id),
+            "username": username
+        }
+
+    finally:
+        db.close()
+
+@app.get("/auth/me")
+def obtener_usuario_actual(
+    usuario_actual: dict = Depends(get_current_user)
+):
+    return {
+        "mensaje": "Autenticación correcta.",
+        "usuario": usuario_actual
+    }
+
+
+
+# ==========================================================
+# 4. IDENTIFICACIÓN DEL BRAZO LANZADOR
+# ==========================================================
+
+def normalizar_mano_lanzadora(valor):
+
+    if not valor:
+        raise ValueError(
+            "El pitcher no tiene configurada su mano lanzadora."
+        )
+
+    valor = str(valor).strip().lower()
+
+    if valor in ("right", "derecho", "diestra", "derecha", "r"):
+        return "right"
+
+    if valor in ("left", "izquierdo", "zurda", "izquierda", "l"):
+        return "left"
+
+    raise ValueError(
+        f"Mano lanzadora no reconocida: {valor}"
+    )
+
+
+# ==========================================================
+# 5. VALIDACIÓN DE LANDMARKS
+# ==========================================================
+
+def landmark_confiable(
+    landmark,
+    threshold=CONFIDENCE_THRESHOLD
+):
+    visibility = getattr(landmark, "visibility", None)
+
+    if visibility is None:
+        return False
+
+    return visibility >= threshold
+
+
+# ==========================================================
+# 6. FUNCIONES BIOMECÁNICAS
+# ==========================================================
 
 def calcular_angulo_3puntos(a, b, c):
-    a, b, c = np.array(a), np.array(b), np.array(c)
-    radianes = np.arctan2(c[1] - b[1], c[0] - b[0]) - np.arctan2(a[1] - b[1], a[0] - b[0])
-    angulo = np.abs(radianes * 180.0 / np.pi)
-    if angulo > 180.0:
-        angulo = 360.0 - angulo
-    return round(float(angulo), 2)
+
+    a = np.array(a, dtype=np.float64)
+    b = np.array(b, dtype=np.float64)
+    c = np.array(c, dtype=np.float64)
+
+    vector_1 = a - b
+    vector_2 = c - b
+
+    norma_1 = np.linalg.norm(vector_1)
+    norma_2 = np.linalg.norm(vector_2)
+
+    if norma_1 == 0 or norma_2 == 0:
+        return None
+
+    coseno = np.dot(vector_1, vector_2) / (
+        norma_1 * norma_2
+    )
+
+    coseno = np.clip(coseno, -1.0, 1.0)
+
+    return round(
+        float(np.degrees(np.arccos(coseno))),
+        2
+    )
 
 
-def calcular_inclinacion_torso(hombro_izq, hombro_der, cadera_izq, cadera_der):
-    mid_hombros = [(hombro_izq[0] + hombro_der[0]) / 2, (hombro_izq[1] + hombro_der[1]) / 2]
-    mid_caderas = [(cadera_izq[0] + cadera_der[0]) / 2, (cadera_izq[1] + cadera_der[1]) / 2]
+def calcular_inclinacion_torso(
+    hombro_izq,
+    hombro_der,
+    cadera_izq,
+    cadera_der
+):
+
+    mid_hombros = [
+        (hombro_izq[0] + hombro_der[0]) / 2,
+        (hombro_izq[1] + hombro_der[1]) / 2
+    ]
+
+    mid_caderas = [
+        (cadera_izq[0] + cadera_der[0]) / 2,
+        (cadera_izq[1] + cadera_der[1]) / 2
+    ]
+
     dx = mid_hombros[0] - mid_caderas[0]
     dy = mid_hombros[1] - mid_caderas[1]
-    return round(float(np.degrees(np.arctan2(abs(dx), abs(dy)))), 2)
+
+    return round(
+        float(np.degrees(np.arctan2(abs(dx), abs(dy)))),
+        2
+    )
 
 
-def calcular_separacion_cadera_hombro(hombro_izq, hombro_der, cadera_izq, cadera_der):
-    vec_hombros = np.array([hombro_der[0] - hombro_izq[0], hombro_der[1] - hombro_izq[1]])
-    vec_caderas = np.array([cadera_der[0] - cadera_izq[0], cadera_der[1] - cadera_izq[1]])
+def calcular_separacion_cadera_hombro(
+    hombro_izq,
+    hombro_der,
+    cadera_izq,
+    cadera_der
+):
+
+    vec_hombros = np.array([
+        hombro_der[0] - hombro_izq[0],
+        hombro_der[1] - hombro_izq[1]
+    ])
+
+    vec_caderas = np.array([
+        cadera_der[0] - cadera_izq[0],
+        cadera_der[1] - cadera_izq[1]
+    ])
+
     norm_h = np.linalg.norm(vec_hombros)
     norm_c = np.linalg.norm(vec_caderas)
+
     if norm_h == 0 or norm_c == 0:
-        return 0.0
-    dot_product = np.clip(np.dot(vec_hombros, vec_caderas) / (norm_h * norm_c), -1.0, 1.0)
-    return round(float(np.degrees(np.arccos(dot_product))), 2)
+        return None
+
+    coseno = np.dot(vec_hombros, vec_caderas) / (
+        norm_h * norm_c
+    )
+
+    coseno = np.clip(coseno, -1.0, 1.0)
+
+    return round(
+        float(np.degrees(np.arccos(coseno))),
+        2
+    )
 
 
-def evaluar_metrica(valor, min_optimo, max_optimo, unidad="°", mensaje_bajo="", mensaje_alto="", mensaje_ok=""):
-    if valor < min_optimo:
-        estado = "Bajo / Riesgo"
+def evaluar_metrica(
+    valor,
+    minimo,
+    maximo,
+    unidad="°",
+    mensaje_bajo="",
+    mensaje_alto="",
+    mensaje_ok=""
+):
+
+    if valor is None:
+        return {
+            "valor": None,
+            "unidad": unidad,
+            "rango_optimo": f"{minimo}{unidad} - {maximo}{unidad}",
+            "estado": "No disponible",
+            "evaluacion": "No se pudo obtener una medición confiable."
+        }
+
+    if valor < minimo:
+        estado = "Bajo"
         feedback = mensaje_bajo
-    elif valor > max_optimo:
-        estado = "Alto / Riesgo"
+
+    elif valor > maximo:
+        estado = "Alto"
         feedback = mensaje_alto
+
     else:
-        estado = "Excelente"
+        estado = "Dentro del intervalo"
         feedback = mensaje_ok
 
     return {
         "valor": valor,
         "unidad": unidad,
-        "rango_optimo": f"{min_optimo}{unidad} - {max_optimo}{unidad}",
+        "rango_optimo": f"{minimo}{unidad} - {maximo}{unidad}",
         "estado": estado,
         "evaluacion": feedback
     }
 
 
-# ==========================================
-# PROCESAMIENTO Y DIBUJO SOBRE VIDEO
-# ==========================================
+# ==========================================================
+# 7. PROCESAMIENTO DEL VIDEO
+# ==========================================================
 
-def procesar_y_renderizar_video(input_path: str, output_path: str):
+def procesar_y_renderizar_video(
+    input_path,
+    output_path,
+    throwing_hand
+):
+
+    throwing_hand = normalizar_mano_lanzadora(
+        throwing_hand
+    )
+
     mp_pose = mp.solutions.pose
     mp_drawing = mp.solutions.drawing_utils
-    mp_drawing_styles = mp.solutions.drawing_styles
+    mp_styles = mp.solutions.drawing_styles
 
     cap = cv2.VideoCapture(input_path)
+
     if not cap.isOpened():
-        raise RuntimeError("No se pudo abrir el video de entrada")
+        raise RuntimeError("No se pudo abrir el video.")
 
     fps_raw = cap.get(cv2.CAP_PROP_FPS)
-    fps_float = float(fps_raw) if fps_raw and fps_raw > 0 else None
+    fps = float(fps_raw) if fps_raw and fps_raw > 0 else None
+
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
     if width <= 0 or height <= 0:
         cap.release()
-        raise RuntimeError("El video de entrada tiene dimensiones inválidas")
+        raise RuntimeError("Dimensiones de video inválidas.")
 
-    # Encoder para video de salida (.mp4)
-    fourcc = cv2.VideoWriter_fourcc(*'avc1')
-    out = cv2.VideoWriter(output_path, fourcc, fps_float if fps_float else 30, (width, height))
+    fps_output = fps if fps else 30.0
+
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+
+    out = cv2.VideoWriter(
+        output_path,
+        fourcc,
+        fps_output,
+        (width, height)
+    )
+
     if not out.isOpened():
         cap.release()
-        out.release()
-        raise RuntimeError("No se pudo inicializar el codificador H.264 (avc1)")
+        raise RuntimeError("No se pudo crear el video procesado.")
 
-    # FPS decimal desde cap.get; None si no es válido
-    # fps_float ya definido arriba con fps_raw
+    if throwing_hand == "right":
+        lado_brazo = "RIGHT"
+        lado_delantero = "LEFT"
+    else:
+        lado_brazo = "LEFT"
+        lado_delantero = "RIGHT"
 
     frames_data = []
-    temp_frames_cache = []
+    frames_cache = []
+    frame_index = 0
+    frames_con_pose = 0
+    frames_con_puntos_validos = 0
+    fallos_landmarks = {}
 
-    with mp_pose.Pose(
-        static_image_mode=False,
-        model_complexity=1,
-        min_detection_confidence=0.6,
-        min_tracking_confidence=0.6
-    ) as pose:
+    def landmark(lm, nombre):
+        return lm[
+            getattr(mp_pose.PoseLandmark, nombre).value
+        ]
 
-        while cap.isOpened():
-            ret, frame = cap.read()
-            if not ret:
-                break
-
-            imagen_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            resultados = pose.process(imagen_rgb)
-
-            if resultados.pose_landmarks:
-                lm = resultados.pose_landmarks.landmark
-
-                # Puntos articulares en píxeles
-                h_izq = [lm[mp_pose.PoseLandmark.LEFT_SHOULDER.value].x * width, lm[mp_pose.PoseLandmark.LEFT_SHOULDER.value].y * height]
-                h_der = [lm[mp_pose.PoseLandmark.RIGHT_SHOULDER.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_SHOULDER.value].y * height]
-                c_izq = [lm[mp_pose.PoseLandmark.LEFT_HIP.value].x * width, lm[mp_pose.PoseLandmark.LEFT_HIP.value].y * height]
-                c_der = [lm[mp_pose.PoseLandmark.RIGHT_HIP.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_HIP.value].y * height]
-                t_izq = [lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].y * height]
-                t_der = [lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].y * height]
-
-                # Identificación del brazo lanzador (mano más elevada)
-                if lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].y < lm[mp_pose.PoseLandmark.LEFT_WRIST.value].y:
-                    hombro_lanzador, cadera_lanzador = h_der, c_der
-                    codo_lanzador = [lm[mp_pose.PoseLandmark.RIGHT_ELBOW.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_ELBOW.value].y * height]
-                    muneca_lanzadora = [lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].y * height]
-                    tobillo_delantero = t_izq
-                    # Pierna delantera (lado opuesto al lanzador para propósitos de esta app: lanzador derecho = pierna izquierda)
-                    # Usamos pierna izquierda para lanzador derecho; si es lanzador izquierdo, usaríamos pierna derecha
-                    # Para simplificar: calcular ángulo de rodilla de la pierna del mismo lado del lanzador
-                    if lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].y < lm[mp_pose.PoseLandmark.LEFT_WRIST.value].y:
-                        # Lanzador derecho: pierna izquierda = t_izq, cadera_left, knee_left
-                        knee_angle = calcular_angulo_3puntos(
-                            [lm[mp_pose.PoseLandmark.LEFT_HIP.value].x * width, lm[mp_pose.PoseLandmark.LEFT_HIP.value].y * height],
-                            [lm[mp_pose.PoseLandmark.LEFT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_KNEE.value].y * height],
-                            [lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].y * height]
-                        )
-                    else:
-                        # Lanzador izquierdo: pierna derecha = t_der, cadera_right, knee_right
-                        knee_angle = calcular_angulo_3puntos(
-                            [lm[mp_pose.PoseLandmark.RIGHT_HIP.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_HIP.value].y * height],
-                            [lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].y * height],
-                            [lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].y * height]
-                        )
-                else:
-                    hombro_lanzador, cadera_lanzador = h_izq, c_izq
-                    codo_lanzador = [lm[mp_pose.PoseLandmark.LEFT_ELBOW.value].x * width, lm[mp_pose.PoseLandmark.LEFT_ELBOW.value].y * height]
-                    muneca_lanzadora = [lm[mp_pose.PoseLandmark.LEFT_WRIST.value].x * width, lm[mp_pose.PoseLandmark.LEFT_WRIST.value].y * height]
-                    tobillo_delantero = t_der
-                    # Pierna delantera: si lanzador derecho, pierna izquierda; si lanzador izquierdo, pierna derecha
-                    if lm[mp_pose.PoseLandmark.RIGHT_WRIST.value].y < lm[mp_pose.PoseLandmark.LEFT_WRIST.value].y:
-                        # Lanzador derecho: pierna izquierda
-                        knee_angle = calcular_angulo_3puntos(
-                            [lm[mp_pose.PoseLandmark.LEFT_HIP.value].x * width, lm[mp_pose.PoseLandmark.LEFT_HIP.value].y * height],
-                            [lm[mp_pose.PoseLandmark.LEFT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_KNEE.value].y * height],
-                            [lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.LEFT_ANKLE.value].y * height]
-                        )
-                    else:
-                        # Lanzador izquierdo: pierna derecha
-                        knee_angle = calcular_angulo_3puntos(
-                            [lm[mp_pose.PoseLandmark.RIGHT_HIP.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_HIP.value].y * height],
-                            [lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_KNEE.value].y * height],
-                            [lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].x * width, lm[mp_pose.PoseLandmark.RIGHT_ANKLE.value].y * height]
-                        )
-
-                ang_codo = calcular_angulo_3puntos(hombro_lanzador, codo_lanzador, muneca_lanzadora)
-                ang_hombro = calcular_angulo_3puntos(cadera_lanzador, hombro_lanzador, codo_lanzador)
-                inc_torso = calcular_inclinacion_torso(h_izq, h_der, c_izq, c_der)
-                sep_cadera_hombro = calcular_separacion_cadera_hombro(h_izq, h_der, c_izq, c_der)
-                dist_zancada = float(np.linalg.norm(np.array(t_izq) - np.array(t_der)))
-
-                frames_data.append({
-                    "angulo_codo": ang_codo,
-                    "angulo_hombro": ang_hombro,
-                    "inclinacion_torso": inc_torso,
-                    "separacion_cadera_hombro": sep_cadera_hombro,
-                    "distancia_zancada": dist_zancada,
-                    "angulo_rodilla": knee_angle,
-                    "tobillo_y": tobillo_delantero[1],
-                    "muneca_x": muneca_lanzadora[0],
-                    "tobillo_x": tobillo_delantero[0]
-                })
-
-                # Dibujar esqueleto de MediaPipe
-                mp_drawing.draw_landmarks(
-                    frame,
-                    resultados.pose_landmarks,
-                    mp_pose.POSE_CONNECTIONS,
-                    landmark_drawing_spec=mp_drawing_styles.get_default_pose_landmarks_style()
-                )
-
-                # Overlay de información en pantalla
-                cv2.rectangle(frame, (10, 10), (380, 110), (0, 0, 0), -1)
-                cv2.putText(frame, f"Codo: {ang_codo:.1f} deg", (20, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
-                cv2.putText(frame, f"Hombro: {ang_hombro:.1f} deg", (20, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
-                cv2.putText(frame, f"Sep. Cadera-Hombro: {sep_cadera_hombro:.1f} deg", (20, 85), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 155, 0), 2)
-
-            temp_frames_cache.append(frame)
-
-    # Identificar fases clave (Detección Cinemática Precisa)
-    idx_fs = 0
-    idx_rel = 0
-    tiempo_pie_aLiberacion = 0.0
-    if frames_data:
-        # Release Point: Punto de máximo avance horizontal de la muñeca
-        munecas_x = [f["muneca_x"] for f in frames_data]
-        idx_rel = int(np.argmax(munecas_x))
-
-        # Foot Strike: Buscar la máxima profundidad Y del tobillo delantero ANTES del Release Point
-        frames_busqueda = frames_data[:idx_rel] if idx_rel > 5 else frames_data
-        
-        max_y = -1
-        for idx, f in enumerate(frames_busqueda):
-            if f["tobillo_y"] > max_y:
-                max_y = f["tobillo_y"]
-                idx_fs = idx
-
-        # Ajuste por inercia: si ya comenzó a subir tras tocar tierra
-        if idx_fs > 0 and idx_fs < len(frames_data) - 1:
-            if frames_data[idx_fs]["tobillo_y"] < frames_data[idx_fs - 1]["tobillo_y"]:
-                idx_fs -= 1
-
-        # Tiempo entre contacto del pie y liberación (en segundos, 2 decimales)
-        # Si fps es inválido o el cálculo da negativo, None
-        tiempo_pie_a_liberacion = round((idx_rel - idx_fs) / fps_float, 2) if fps_float and (idx_rel - idx_fs) >= 0 else None
-
-        # Renderizar etiquetas clave en los fotogramas correspondientes
-        for idx, frame in enumerate(temp_frames_cache):
-            if idx == idx_fs:
-                cv2.putText(frame, ">>> FOOT STRIKE <<<", (width // 2 - 150, 60), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 3)
-            elif idx == idx_rel:
-                cv2.putText(frame, ">>> RELEASE POINT <<<", (width // 2 - 170, 60), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 0, 0), 3)
-            
-            out.write(frame)
-
-    cap.release()
-    out.release()
-
-    if not frames_data:
-        return None, None, None
-
-    return frames_data[idx_fs], frames_data[idx_rel], tiempo_pie_a_liberacion
-
-
-# ==========================================
-# ENDPOINTS
-# ==========================================
-
-@app.post("/analizar-video/{pitcher_id}")
-async def analizar_video(pitcher_id: int, file: UploadFile = File(...)):
-    session = SessionLocal()
-    pitcher = session.query(Pitcher).filter(Pitcher.id == pitcher_id).first()
-
-    if not pitcher:
-        session.close()
-        raise HTTPException(status_code=404, detail="Pitcher no encontrado en la base de datos")
-
-    nombre_pitcher = pitcher.nombre
-    id_pitcher = pitcher.id
-
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    temp_input_path = f"temp_{timestamp}_{file.filename}"
-    output_filename = f"pitcher_{id_pitcher}_{timestamp}.mp4"
-    output_video_path = os.path.join(OUTPUT_DIR, output_filename)
-
-    with open(temp_input_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+    def punto(lm, nombre):
+        p = landmark(lm, nombre)
+        return np.array([
+            p.x * width,
+            p.y * height
+        ], dtype=np.float64)
 
     try:
-        data_fs, data_rel, tiempo_pie_a_liberacion = await run_in_threadpool(
-            procesar_y_renderizar_video, temp_input_path, output_video_path
+
+        with mp_pose.Pose(
+            static_image_mode=False,
+            model_complexity=2,
+            min_detection_confidence=0.6,
+            min_tracking_confidence=0.6
+        ) as pose:
+
+            while True:
+
+                ret, frame = cap.read()
+
+                if not ret:
+                    break
+
+                rgb = cv2.cvtColor(
+                    frame,
+                    cv2.COLOR_BGR2RGB
+                )
+
+                rgb.flags.writeable = False
+                results = pose.process(rgb)
+                rgb.flags.writeable = True
+
+                if results.pose_landmarks:
+                    lm = results.pose_landmarks.landmark
+
+                    nombres = [
+                        f"{lado_brazo}_SHOULDER",
+                        f"{lado_brazo}_ELBOW",
+                        f"{lado_brazo}_WRIST",
+                        f"{lado_brazo}_HIP",
+                        f"{lado_delantero}_HIP",
+                        f"{lado_delantero}_KNEE",
+                        f"{lado_delantero}_ANKLE",
+                        "LEFT_SHOULDER",
+                        "RIGHT_SHOULDER",
+                        "LEFT_HIP",
+                        "RIGHT_HIP",
+                        "LEFT_ANKLE",
+                        "RIGHT_ANKLE"
+                    ]
+
+                    if frame_index == 0:
+                        print("\n--- CONFIANZA DE LANDMARKS ---")
+
+                        for nombre in set(nombres):
+                            p = landmark(lm, nombre)
+
+                            print(
+                                f"{nombre}: "
+                                f"visibility={getattr(p, 'visibility', None)}, "
+                                f"presence={getattr(p, 'presence', None)}"
+                            )
+
+                    frames_con_pose += 1
+
+                    invalidos = [
+                        nombre for nombre in set(nombres)
+                        if not landmark_confiable(landmark(lm, nombre))
+                    ]
+
+                    for nombre in invalidos:
+                        fallos_landmarks[nombre] = (
+                            fallos_landmarks.get(nombre, 0) + 1
+                        )
+
+                    puntos_validos = len(invalidos) == 0
+
+                    if puntos_validos:
+                       frames_con_puntos_validos += 1
+
+                    if puntos_validos:
+
+                        hombro = punto(lm, f"{lado_brazo}_SHOULDER")
+                        codo = punto(lm, f"{lado_brazo}_ELBOW")
+                        muneca = punto(lm, f"{lado_brazo}_WRIST")
+                        cadera = punto(lm, f"{lado_brazo}_HIP")
+
+                        cadera_del = punto(lm, f"{lado_delantero}_HIP")
+                        rodilla = punto(lm, f"{lado_delantero}_KNEE")
+                        tobillo_del = punto(lm, f"{lado_delantero}_ANKLE")
+
+                        h_izq = punto(lm, "LEFT_SHOULDER")
+                        h_der = punto(lm, "RIGHT_SHOULDER")
+                        c_izq = punto(lm, "LEFT_HIP")
+                        c_der = punto(lm, "RIGHT_HIP")
+
+                        t_izq = punto(lm, "LEFT_ANKLE")
+                        t_der = punto(lm, "RIGHT_ANKLE")
+
+                        ang_codo = calcular_angulo_3puntos(
+                            hombro, codo, muneca
+                        )
+
+                        ang_hombro = calcular_angulo_3puntos(
+                            cadera, hombro, codo
+                        )
+
+                        inc_torso = calcular_inclinacion_torso(
+                            h_izq, h_der, c_izq, c_der
+                        )
+
+                        separacion = calcular_separacion_cadera_hombro(
+                            h_izq, h_der, c_izq, c_der
+                        )
+
+                        ang_rodilla = calcular_angulo_3puntos(
+                            cadera_del, rodilla, tobillo_del
+                        )
+
+                        distancia = float(
+                            np.linalg.norm(t_izq - t_der)
+                        )
+
+                        valores = [
+                            ang_codo,
+                            ang_hombro,
+                            inc_torso,
+                            separacion,
+                            ang_rodilla
+                        ]
+
+                        if all(v is not None for v in valores):
+
+                            frames_data.append({
+                                "frame_index": frame_index,
+                                "angulo_codo": ang_codo,
+                                "angulo_hombro": ang_hombro,
+                                "inclinacion_torso": inc_torso,
+                                "separacion_cadera_hombro": separacion,
+                                "angulo_rodilla": ang_rodilla,
+                                "distancia_zancada": distancia,
+                                "tobillo_y": float(tobillo_del[1]),
+                                "muneca_x": float(muneca[0])
+                            })
+
+                            cv2.rectangle(
+                                frame,
+                                (10, 10),
+                                (430, 125),
+                                (0, 0, 0),
+                                -1
+                            )
+
+                            cv2.putText(
+                                frame,
+                                f"Throwing arm: {throwing_hand}",
+                                (20, 35),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 255, 255),
+                                2
+                            )
+
+                            cv2.putText(
+                                frame,
+                                f"Elbow: {ang_codo:.1f} deg",
+                                (20, 60),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (0, 255, 0),
+                                2
+                            )
+
+                            cv2.putText(
+                                frame,
+                                f"Shoulder: {ang_hombro:.1f} deg",
+                                (20, 85),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (0, 255, 255),
+                                2
+                            )
+
+                            cv2.putText(
+                                frame,
+                                f"Torso: {inc_torso:.1f} deg",
+                                (20, 110),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 155, 0),
+                                2
+                            )
+
+                    mp_drawing.draw_landmarks(
+                        frame,
+                        results.pose_landmarks,
+                        mp_pose.POSE_CONNECTIONS,
+                        landmark_drawing_spec=(
+                            mp_styles.get_default_pose_landmarks_style()
+                        )
+                    )
+
+                frames_cache.append(frame.copy())
+                frame_index += 1
+
+                if not frames_data:
+                    print("\n--- DIAGNÓSTICO MEDIAPIPE ---")
+                    print(f"Frames con pose detectada: {frames_con_pose}")
+                    print(
+                        f"Frames con todos los puntos válidos: "
+                        f"{frames_con_puntos_validos}"
+                    )
+                    print("Articulaciones que fallaron:")
+
+                    for nombre, cantidad in sorted(
+                        fallos_landmarks.items(),
+                        key=lambda x: x[1],
+                        reverse=True
+                    ):
+                        print(f"{nombre}: {cantidad}")
+
+                    raise RuntimeError(
+                        "No se detectaron suficientes articulaciones confiables."
+                    )
+        # --------------------------------------------------
+        # Estimación preliminar de Release Point
+        # --------------------------------------------------
+
+        munecas_x = [
+            f["muneca_x"]
+            for f in frames_data
+        ]
+
+        if RELEASE_DIRECTION == "max":
+            idx_rel = int(np.argmax(munecas_x))
+        elif RELEASE_DIRECTION == "min":
+            idx_rel = int(np.argmin(munecas_x))
+        else:
+            raise ValueError("RELEASE_DIRECTION debe ser 'max' o 'min'.")
+
+        # --------------------------------------------------
+        # Estimación preliminar de Foot Strike
+        # --------------------------------------------------
+
+        frames_anteriores = frames_data[:idx_rel]
+
+        if not frames_anteriores:
+            raise RuntimeError(
+                "No hay suficientes fotogramas previos al Release estimado."
+            )
+
+        idx_fs = max(
+            range(len(frames_anteriores)),
+            key=lambda i: frames_anteriores[i]["tobillo_y"]
         )
-    except Exception as e:
-        session.close()
-        if os.path.exists(temp_input_path):
-            os.remove(temp_input_path)
-        raise HTTPException(status_code=500, detail=f"Error al procesar el video: {str(e)}")
 
-    if os.path.exists(temp_input_path):
-        os.remove(temp_input_path)
+        data_fs = frames_data[idx_fs]
+        data_rel = frames_data[idx_rel]
 
-    if not data_fs or not data_rel:
-        session.close()
-        raise HTTPException(status_code=400, detail="No se pudieron detectar marcas corporales en el video")
+        frame_fs = data_fs["frame_index"]
+        frame_rel = data_rel["frame_index"]
 
-    # Evaluaciones clínicas
-    evaluaciones_fs = {
-        "angulo_codo": evaluar_metrica(
-            data_fs["angulo_codo"], 80.0, 105.0,
-            mensaje_bajo="Codo demasiado cerrado; sobrecarga el UCL.",
-            mensaje_alto="Codo muy retrasado (arm drag); tensión en el hombro.",
-            mensaje_ok="Flexión de codo óptima."
-        ),
-        "angulo_hombro": evaluar_metrica(
-            data_fs["angulo_hombro"], 85.0, 105.0,
-            mensaje_bajo="Hombro caído por debajo del plano óptimo.",
-            mensaje_alto="Elevación excesiva del hombro.",
-            mensaje_ok="Abducción de hombro perfectamente alineada."
-        ),
-        "separacion_cadera_hombro": evaluar_metrica(
-            data_fs["separacion_cadera_hombro"], 25.0, 60.0,
-            mensaje_bajo="Poca separación de caderas y hombros; menor torque de salida.",
-            mensaje_alto="Torsión excesiva del tronco.",
-            mensaje_ok="Excelente separación cadera-hombro."
-        ),
-        "inclinacion_torso": evaluar_metrica(
-            data_fs["inclinacion_torso"], 0.0, 20.0,
-            mensaje_bajo="Torso vertical alineado.",
-            mensaje_alto="Inclinación lateral excesiva.",
-            mensaje_ok="Excelente balance del tronco."
-        ),
-        "angulo_rodilla": evaluar_metrica(
-            data_fs["angulo_rodilla"], 85.0, 105.0,
-            mensaje_bajo="Rodilla muy flexionada en contacto.",
-            mensaje_alto="Rodilla casi extendida en contacto.",
-            mensaje_ok="Flexión de rodilla adecuada en el contacto del pie."
+        tiempo = None
+
+        if fps and frame_rel >= frame_fs:
+            tiempo = round(
+                (frame_rel - frame_fs) / fps,
+                3
+            )
+
+        # --------------------------------------------------
+        # Escribir todos los fotogramas
+        # --------------------------------------------------
+
+        for i, frame in enumerate(frames_cache):
+
+            if i == frame_fs:
+                cv2.putText(
+                    frame,
+                    "FOOT STRIKE - ESTIMATED",
+                    (width // 2 - 180, 60),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (0, 0, 255),
+                    3
+                )
+
+            if i == frame_rel:
+                cv2.putText(
+                    frame,
+                    "RELEASE POINT - ESTIMATED",
+                    (width // 2 - 190, 95),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (255, 0, 0),
+                    3
+                )
+
+            out.write(frame)
+
+        return data_fs, data_rel, tiempo
+
+    finally:
+        cap.release()
+        out.release()
+
+
+# ==========================================================
+# 8. ENDPOINT DE ANÁLISIS
+# ==========================================================
+
+@app.post("/analizar-video/{pitcher_id}")
+async def analizar_video(
+    pitcher_id: UUID,
+    file: UploadFile = File(...),
+    usuario_actual: dict = Depends(get_current_user)
+):
+
+    session = SessionLocal()
+    temp_input_path = None
+    output_video_path = None
+
+    try:
+        if usuario_actual["account_type"] != "pitcher":
+            raise HTTPException(
+                status_code=403,
+                detail="Solo los pitchers pueden realizar esta operación."
+            )
+
+        if usuario_actual["account_id"] != str(pitcher_id):
+            raise HTTPException(
+                status_code=403,
+                detail="No tienes autorización para analizar videos de este pitcher."
+            )
+
+        pitcher = (
+            session.query(Pitcher)
+            .filter(Pitcher.id == pitcher_id)
+            .first()
         )
-    }
 
-    evaluaciones_release = {
-        "angulo_codo": evaluar_metrica(
-            data_rel["angulo_codo"], 120.0, 150.0,
-            mensaje_bajo="Extensión incompleta en el punto de soltar.",
-            mensaje_alto="Cerca de la hiperextensión brusca de codo.",
-            mensaje_ok="Extensión de brazo fluida y completa."
-        ),
-        "inclinacion_torso": evaluar_metrica(
-            data_rel["inclinacion_torso"], 10.0, 35.0,
-            mensaje_bajo="Poco alcance frontal al soltar.",
-            mensaje_alto="Compensación excesiva de inclinación hacia el plato.",
-            mensaje_ok="Excelente extensión y transferencia de masa."
+        if not pitcher:
+            raise HTTPException(
+                status_code=404,
+                detail="Pitcher no encontrado."
+            )
+
+        nombre_pitcher = pitcher.full_name
+        id_pitcher = pitcher.id
+
+        try:
+            throwing_hand = normalizar_mano_lanzadora(
+                pitcher.throwing_hand
+            )
+        except ValueError as error:
+            raise HTTPException(
+                status_code=400,
+                detail=str(error)
+            )
+
+        if not file.filename:
+            raise HTTPException(
+                status_code=400,
+                detail="Archivo sin nombre válido."
+            )
+
+        extension = Path(file.filename).suffix.lower()
+
+        if extension not in {".mp4", ".mov", ".avi", ".m4v"}:
+            raise HTTPException(
+                status_code=400,
+                detail="Formato de video no permitido."
+            )
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        unique_id = uuid4().hex[:8]
+
+        temp_input_path = str(
+            BASE_DIR / f"temp_{unique_id}{extension}"
         )
-    }
 
-    resumen_diagnostico = f"FS Codo: {evaluaciones_fs['angulo_codo']['estado']} | Sep: {evaluaciones_fs['separacion_cadera_hombro']['estado']}"
+        output_filename = (
+            f"pitcher_{id_pitcher}_{timestamp}_{unique_id}.mp4"
+        )
 
-    nuevo_analisis = AnalisisBiomecanico(
-        pitcher_id=id_pitcher,
-        fecha=datetime.now(),
-        angulo_codo=data_fs["angulo_codo"],
-        angulo_hombro=data_fs["angulo_hombro"],
-        sugerencia=resumen_diagnostico
-    )
-    session.add(nuevo_analisis)
-    session.commit()
-    session.refresh(nuevo_analisis)
-    session.close()
+        output_video_path = str(
+            VIDEOS_DIR / output_filename
+        )
 
-    return {
-        "estado": "Exitoso",
-        "pitcher_id": id_pitcher,
-        "pitcher_nombre": nombre_pitcher,
-        "analisis_id": nuevo_analisis.id,
-        "video_procesado_url": f"/descargar-video/{output_filename}",
-        "tiempo_pie_a_liberacion": tiempo_pie_a_liberacion,
-        "fases_biomecanicas": {
-            "foot_strike": evaluaciones_fs,
-            "release_point": evaluaciones_release
+        with open(temp_input_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+
+        data_fs, data_rel, tiempo = await run_in_threadpool(
+            procesar_y_renderizar_video,
+            temp_input_path,
+            output_video_path,
+            throwing_hand
+        )
+
+        # --------------------------------------------------
+        # Evaluaciones en Foot Strike
+        # --------------------------------------------------
+
+        evaluaciones_fs = {
+            "angulo_codo": evaluar_metrica(
+                data_fs["angulo_codo"], 80, 105,
+                mensaje_bajo="Valor inferior al intervalo configurado.",
+                mensaje_alto="Valor superior al intervalo configurado.",
+                mensaje_ok="Dentro del intervalo configurado."
+            ),
+            "angulo_hombro": evaluar_metrica(
+                data_fs["angulo_hombro"], 85, 105,
+                mensaje_bajo="Valor inferior al intervalo configurado.",
+                mensaje_alto="Valor superior al intervalo configurado.",
+                mensaje_ok="Dentro del intervalo configurado."
+            ),
+            "separacion_cadera_hombro": evaluar_metrica(
+                data_fs["separacion_cadera_hombro"], 25, 60,
+                mensaje_bajo="Valor inferior al intervalo configurado.",
+                mensaje_alto="Valor superior al intervalo configurado.",
+                mensaje_ok="Dentro del intervalo configurado."
+            ),
+            "inclinacion_torso": evaluar_metrica(
+                data_fs["inclinacion_torso"], 0, 20,
+                mensaje_bajo="Valor inferior al intervalo configurado.",
+                mensaje_alto="Valor superior al intervalo configurado.",
+                mensaje_ok="Dentro del intervalo configurado."
+            ),
+            "angulo_rodilla": evaluar_metrica(
+                data_fs["angulo_rodilla"], 85, 105,
+                mensaje_bajo="Valor inferior al intervalo configurado.",
+                mensaje_alto="Valor superior al intervalo configurado.",
+                mensaje_ok="Dentro del intervalo configurado."
+            )
         }
-    }
 
+        # --------------------------------------------------
+        # Evaluaciones en Release Point
+        # --------------------------------------------------
+
+        evaluaciones_release = {
+            "angulo_codo": evaluar_metrica(
+                data_rel["angulo_codo"], 120, 150,
+                mensaje_bajo="Valor inferior al intervalo configurado.",
+                mensaje_alto="Valor superior al intervalo configurado.",
+                mensaje_ok="Dentro del intervalo configurado."
+            ),
+            "inclinacion_torso": evaluar_metrica(
+                data_rel["inclinacion_torso"], 10, 35,
+                mensaje_bajo="Valor inferior al intervalo configurado.",
+                mensaje_alto="Valor superior al intervalo configurado.",
+                mensaje_ok="Dentro del intervalo configurado."
+            )
+        }
+
+        resumen = (
+            f"Foot Strike - Codo: "
+            f"{evaluaciones_fs['angulo_codo']['estado']} | "
+            f"Separación: "
+            f"{evaluaciones_fs['separacion_cadera_hombro']['estado']}"
+        )
+
+        # --------------------------------------------------
+        # Guardar análisis en PostgreSQL
+        # --------------------------------------------------
+
+        nuevo_analisis = AnalisisBiomecanico(
+            pitcher_id=id_pitcher,
+            video_filename=output_filename,
+            angulo_codo=data_fs["angulo_codo"],
+            angulo_hombro=data_fs["angulo_hombro"],
+            inclinacion_torso=data_fs["inclinacion_torso"],
+            separacion_cadera_hombro=data_fs["separacion_cadera_hombro"],
+            angulo_rodilla=data_fs["angulo_rodilla"],
+            distancia_zancada=data_fs["distancia_zancada"],
+            tiempo_pie_a_liberacion=tiempo,
+            sugerencia=resumen
+        )
+
+        session.add(nuevo_analisis)
+        session.commit()
+        session.refresh(nuevo_analisis)
+
+        return {
+            "estado": "Exitoso",
+            "pitcher_id": str(id_pitcher),
+            "pitcher_nombre": nombre_pitcher,
+            "analisis_id": str(nuevo_analisis.id),
+            "video_procesado_url": (
+                f"/descargar-video/{output_filename}"
+            ),
+            "tiempo_pie_a_liberacion": tiempo,
+            "fases_biomecanicas": {
+                "foot_strike": evaluaciones_fs,
+                "release_point": evaluaciones_release
+            }
+        }
+
+    except HTTPException:
+        session.rollback()
+        raise
+
+    except Exception as error:
+        session.rollback()
+
+        # Si falla el análisis, eliminar un video incompleto.
+        if output_video_path and os.path.exists(output_video_path):
+            os.remove(output_video_path)
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error al procesar el análisis: {str(error)}"
+        )
+
+    finally:
+        session.close()
+
+        if temp_input_path and os.path.exists(temp_input_path):
+            os.remove(temp_input_path)
+
+        await file.close()
+
+
+# ==========================================================
+# 9. DESCARGA DEL VIDEO PROCESADO
+# ==========================================================
 
 @app.get("/descargar-video/{filename}")
-async def descargar_video(filename: str):
-    file_path = os.path.join(OUTPUT_DIR, filename)
-    if not os.path.exists(file_path):
-        raise HTTPException(status_code=404, detail="El archivo de video no existe")
-    return FileResponse(
-        path=file_path,
-        media_type="video/mp4",
-        headers={"Content-Disposition": "inline"},
-    )
+async def descargar_video(
+    filename: str,
+    usuario_actual: dict = Depends(get_current_user)
+):
+    nombre = Path(filename).name
+
+    if nombre != filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Nombre de archivo inválido."
+        )
+
+    if usuario_actual["account_type"] != "pitcher":
+        raise HTTPException(
+            status_code=403,
+            detail="No tienes permiso para descargar este video."
+        )
+
+    session = SessionLocal()
+
+    try:
+        analisis = (
+            session.query(AnalisisBiomecanico)
+            .filter(
+                AnalisisBiomecanico.video_filename == nombre,
+                AnalisisBiomecanico.pitcher_id == UUID(
+                    usuario_actual["account_id"]
+                )
+            )
+            .first()
+        )
+
+        if not analisis:
+            raise HTTPException(
+                status_code=403,
+                detail="No tienes autorización para acceder a este video."
+            )
+
+        ruta = VIDEOS_DIR / nombre
+
+        if not ruta.is_file():
+            raise HTTPException(
+                status_code=404,
+                detail="El video no existe."
+            )
+
+        return FileResponse(
+            path=str(ruta),
+            media_type="video/mp4",
+            headers={
+                "Content-Disposition": "inline"
+            }
+        )
+
+    finally:
+        session.close()
