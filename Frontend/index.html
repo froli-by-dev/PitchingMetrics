@@ -439,68 +439,120 @@
          FUNCIONALIDAD CONSERVADA
     ====================================== -->
 
-    <script>
 
-        // ============================================
-        // PROTECCIÓN DE RUTA - Verificar Token
-        // ============================================
+<script>
+    // ============================================
+    // CONFIGURACIÓN
+    // ============================================
 
-        const API_URL = "http://127.0.0.1:8080";
+    const API_URL = "http://127.0.0.1:8080";
 
-        async function verificarAutenticacion() {
-            const token = localStorage.getItem('token');
+    let currentVideoObjectUrl = null;
+    let usuarioAutenticado = null;
 
-            // Modo demo: permitir acceso sin token para trabajar en análisis biomecánico
-            if (!token) {
-                console.warn('⚠️ Sin token de sesión (modo demo). Acceso permitido a análisis biomecánico.');
-                return true;
-            }
+    // ============================================
+    // PROTECCIÓN DE RUTA - AUTENTICACIÓN
+    // ============================================
 
-            try {
-                // Verificar que el token sea válido
-                const response = await fetch(`${API_URL}/api/auth/me`, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
+    async function verificarAutenticacion() {
+        const token = localStorage.getItem("token");
 
-                if (!response.ok) {
-                    // Token inválido o expirado, limpiar y permitir acceso demo
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('token_type');
-                    console.warn('⚠️ Token inválido, modo demo activado.');
-                    return true;
-                }
-
-                const user = await response.json();
-                console.log('✅ Usuario autenticado:', user.full_name);
-                return true;
-
-            } catch (err) {
-                console.error('Error verificando autenticación:', err);
-                // Error de red, permitir acceso demo
-                return true;
-            }
+        if (!token) {
+            window.location.href = "login.html";
+            return false;
         }
 
-        // Verificar autenticación cuando carga la página
-        verificarAutenticacion();
+        try {
+            const response = await fetch(`${API_URL}/auth/me`, {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
 
-        const btnAnalyze = document.getElementById("btn-analyze");
-        const videoInput = document.getElementById("video-input");
-        const pitcherSelect = document.getElementById("pitcher-select");
-        const spinner = document.getElementById("loading-spinner");
-        const player = document.getElementById("player");
-        const fsContainer = document.getElementById("fs-metrics");
-        const relContainer = document.getElementById("rel-metrics");
+            if (!response.ok) {
+                throw new Error("Sesión inválida o expirada.");
+            }
 
-        if (btnAnalyze) {
-            btnAnalyze.addEventListener("click", async () => {
-                console.log("Iniciando solicitud de análisis...");
+            const data = await response.json();
+
+            usuarioAutenticado = data.usuario;
+
+            if (
+                !usuarioAutenticado ||
+                usuarioAutenticado.account_type !== "pitcher"
+            ) {
+                alert("Este panel está disponible únicamente para pitchers.");
+                window.location.href = "login.html";
+                return false;
+            }
+
+            console.log(
+                "Pitcher autenticado:",
+                usuarioAutenticado
+            );
+
+            return true;
+
+        } catch (error) {
+            console.error("Error de autenticación:", error);
+
+            localStorage.removeItem("token");
+            localStorage.removeItem("token_type");
+            localStorage.removeItem("account_type");
+            localStorage.removeItem("account_id");
+            localStorage.removeItem("username");
+
+            window.location.href = "login.html";
+
+            return false;
+        }
+    }
+
+    // Iniciar verificación de autenticación
+    const autenticacionLista = verificarAutenticacion();
+
+    // ============================================
+    // ELEMENTOS DEL DOM
+    // ============================================
+
+    const btnAnalyze = document.getElementById("btn-analyze");
+    const videoInput = document.getElementById("video-input");
+    const spinner = document.getElementById("loading-spinner");
+    const player = document.getElementById("player");
+
+    const fsContainer = document.getElementById("fs-metrics");
+    const relContainer = document.getElementById("rel-metrics");
+
+    // ============================================
+    // ANALIZAR VIDEO
+    // ============================================
+
+    if (btnAnalyze) {
+
+        btnAnalyze.addEventListener("click", async () => {
+
+            console.log("Iniciando solicitud de análisis...");
+
+            try {
+
+                // Esperar a que termine la autenticación
+                const autenticado = await autenticacionLista;
+
+                if (!autenticado) {
+                    return;
+                }
+
+                const token = localStorage.getItem("token");
+
+                if (!token || !usuarioAutenticado) {
+                    throw new Error("Debes iniciar sesión como pitcher.");
+                }
+
+                // Obtener UUID del pitcher autenticado
+                const pitcherId = usuarioAutenticado.account_id;
 
                 const file = videoInput.files[0];
-                const pitcherId = pitcherSelect ? pitcherSelect.value : 1;
 
                 if (!file) {
                     alert("Por favor selecciona un archivo de video.");
@@ -512,187 +564,282 @@
 
                 btnAnalyze.disabled = true;
 
-                if (spinner) spinner.style.display = "flex";
+                if (spinner) {
+                    spinner.style.display = "flex";
+                }
 
-                try {
-                    const response = await fetch(
-                        `${API_URL}/analizar-video/${pitcherId}`,
-                        {
-                            method: "POST",
-                            body: formData
-                        }
+                // ============================================
+                // SOLICITUD AL BACKEND
+                // ============================================
+
+                const response = await fetch(
+                    `${API_URL}/analizar-video/${pitcherId}`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: formData
+                    }
+                );
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+
+                    throw new Error(
+                        errorData.detail ||
+                        "Error en el servidor al procesar el video."
+                    );
+                }
+
+                const data = await response.json();
+
+                console.log(
+                    "Respuesta recibida del Backend:",
+                    data
+                );
+
+                // ============================================
+                // 1. CARGAR VIDEO PROCESADO
+                // ============================================
+
+                const rawVideoPath =
+                    data.video_procesado_url ||
+                    data.video_url ||
+                    "";
+
+                if (rawVideoPath) {
+
+                    const directUrl = new URL(
+                        rawVideoPath,
+                        API_URL
+                    ).href;
+
+                    console.log(
+                        "Cargando video desde:",
+                        directUrl
                     );
 
-                    if (!response.ok) {
-                        throw new Error("Error en el servidor al procesar el video");
+                    // Descargar video enviando el token
+                    const videoResponse = await fetch(directUrl, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    });
+
+                    if (!videoResponse.ok) {
+                        throw new Error(
+                            "No se pudo descargar el video procesado."
+                        );
                     }
 
-                    const data = await response.json();
+                    const videoBlob = await videoResponse.blob();
 
-                    console.log("Respuesta recibida del Backend:", data);
+                    // Liberar URL anterior
+                    if (currentVideoObjectUrl) {
+                        URL.revokeObjectURL(currentVideoObjectUrl);
+                    }
 
-                    // 1. Cargar y reproducir Video Anotado
+                    // Crear URL temporal para reproducir el video
+                    currentVideoObjectUrl = URL.createObjectURL(
+                        videoBlob
+                    );
 
-                    const rawVideoPath =
-                        data.video_procesado_url ||
-                        data.video_url ||
-                        "";
-
-                    if (rawVideoPath) {
-
-                        const directUrl = new URL(rawVideoPath, API_URL).href;
-
-                        console.log("Cargando video desde:", directUrl);
+                    if (player) {
 
                         player.onerror = function() {
                             console.error(
-                                "Error reproduciendo video:",
-                                player.error,
-                                directUrl
+                                "Error reproduciendo el video:",
+                                player.error
                             );
 
                             alert(
-                                "No se pudo reproducir el video procesado. Revisa la consola para más detalles."
+                                "No se pudo reproducir el video procesado."
                             );
                         };
 
-                        player.src = directUrl;
+                        player.src = currentVideoObjectUrl;
                         player.load();
-
-                        const btnDownload = document.getElementById("btn-download-video");
-
-                        if (btnDownload) {
-                            btnDownload.href = directUrl;
-                            btnDownload.style.display = "inline-flex";
-                        }
-
-                    } else {
-
-                        console.warn("No hay URL de video procesado en la respuesta");
-
-                        alert("No se recibió URL de video procesado del servidor.");
-
                     }
 
+                    // Configurar botón de descarga
+                    const btnDownloadElement =
+                        document.getElementById("btn-download-video");
 
-                    // 2. Extraer fases biomecánicas
+                    if (btnDownloadElement) {
 
-                    const fases =
-                        data.fases_biomecanicas ||
-                        data.fases ||
-                        data;
+                        btnDownloadElement.href =
+                            currentVideoObjectUrl;
 
-                    const footStrikeData =
-                        fases.foot_strike ||
-                        fases.footStrike ||
-                        {};
+                        btnDownloadElement.download =
+                            rawVideoPath.split("/").pop();
 
-                    const releasePointData =
-                        fases.release_point ||
-                        fases.releasePoint ||
-                        {};
+                        btnDownloadElement.style.display =
+                            "inline-flex";
+                    }
 
+                } else {
 
-                    // 3. Renderizar Métricas
+                    console.warn(
+                        "No hay URL de video procesado en la respuesta."
+                    );
 
-                    renderMetrics(footStrikeData, fsContainer);
-                    renderMetrics(releasePointData, relContainer);
-
-                } catch (err) {
-
-                    alert("Ocurrió un error al procesar el video.");
-
-                    console.error("Detalle del error:", err);
-
-                } finally {
-
-                    btnAnalyze.disabled = false;
-
-                    if (spinner) spinner.style.display = "none";
-
+                    alert(
+                        "No se recibió URL de video procesado del servidor."
+                    );
                 }
 
-            });
+                // ============================================
+                // 2. EXTRAER FASES BIOMECÁNICAS
+                // ============================================
+
+                const fases =
+                    data.fases_biomecanicas ||
+                    data.fases ||
+                    data;
+
+                const footStrikeData =
+                    fases.foot_strike ||
+                    fases.footStrike ||
+                    {};
+
+                const releasePointData =
+                    fases.release_point ||
+                    fases.releasePoint ||
+                    {};
+
+                // ============================================
+                // 3. RENDERIZAR MÉTRICAS
+                // ============================================
+
+                renderMetrics(
+                    footStrikeData,
+                    fsContainer
+                );
+
+                renderMetrics(
+                    releasePointData,
+                    relContainer
+                );
+
+            } catch (err) {
+
+                alert(
+                    err.message ||
+                    "Ocurrió un error al procesar el video."
+                );
+
+                console.error(
+                    "Detalle del error:",
+                    err
+                );
+
+            } finally {
+
+                btnAnalyze.disabled = false;
+
+                if (spinner) {
+                    spinner.style.display = "none";
+                }
+            }
+        });
+    }
+
+    // ============================================
+    // RENDERIZAR MÉTRICAS
+    // ============================================
+
+    function renderMetrics(metricsObj, container) {
+
+        if (!container) {
+            return;
         }
 
+        container.innerHTML = "";
 
-        function renderMetrics(metricsObj, container) {
+        if (
+            !metricsObj ||
+            typeof metricsObj !== "object" ||
+            Object.keys(metricsObj).length === 0
+        ) {
 
-            if (!container) return;
+            container.innerHTML = `
+                <p class="no-metrics">
+                    No hay datos disponibles para esta fase.
+                </p>
+            `;
 
-            container.innerHTML = "";
+            return;
+        }
 
-            if (
-                !metricsObj ||
-                typeof metricsObj !== "object" ||
-                Object.keys(metricsObj).length === 0
-            ) {
+        for (const [key, item] of Object.entries(metricsObj)) {
 
-                container.innerHTML = `
-                    <p class="no-metrics">
-                        No hay datos disponibles para esta fase.
-                    </p>
-                `;
+            const valor = item?.valor ?? item ?? "N/A";
+            const estado = item?.estado ?? "Procesado";
+            const rango = item?.rango_optimo ?? "N/A";
+            const evaluacion = item?.evaluacion ?? "";
 
-                return;
-            }
+            const isOk =
+                estado === "Excelente" ||
+                estado === "Óptimo";
 
+            const title = key
+                .replace(/_/g, " ")
+                .toUpperCase();
 
-            for (const [key, item] of Object.entries(metricsObj)) {
+            const html = `
+                <div class="metric-card ${isOk ? 'excellent' : 'risk'}">
 
-                const valor = item?.valor ?? item ?? "N/A";
-                const estado = item?.estado ?? "Procesado";
-                const rango = item?.rango_optimo ?? "N/A";
-                const evaluacion = item?.evaluacion ?? "";
+                    <div class="metric-header">
 
-                const isOk =
-                    estado === "Excelente" ||
-                    estado === "Óptimo";
+                        <span class="metric-title">
+                            ${title}
+                        </span>
 
-                const title = key.replace(/_/g, " ").toUpperCase();
-
-
-                const html = `
-                    <div class="metric-card ${isOk ? 'excellent' : 'risk'}">
-
-                        <div class="metric-header">
-
-                            <span class="metric-title">
-                                ${title}
-                            </span>
-
-                            <span class="metric-value">
-                                ${valor}${typeof valor === 'number' ? '°' : ''}
-                            </span>
-
-                        </div>
-
-                        <div class="metric-desc">
-
-                            ${rango !== 'N/A'
-                                ? `<strong>Rango Óptimo:</strong> ${rango} | `
-                                : ''
-                            }
-
-                            <strong>Estado:</strong> ${estado}
-
-                            ${evaluacion
-                                ? `<p class="metric-evaluation">${evaluacion}</p>`
-                                : ''
-                            }
-
-                        </div>
+                        <span class="metric-value">
+                            ${valor}${typeof valor === 'number' ? '°' : ''}
+                        </span>
 
                     </div>
-                `;
 
-                container.innerHTML += html;
+                    <div class="metric-desc">
 
-            }
+                        ${rango !== 'N/A'
+                            ? `<strong>Rango Óptimo:</strong> ${rango} | `
+                            : ''
+                        }
 
+                        <strong>Estado:</strong> ${estado}
+
+                        ${evaluacion
+                            ? `<p class="metric-evaluation">${evaluacion}</p>`
+                            : ''
+                        }
+
+                    </div>
+
+                </div>
+            `;
+
+            container.innerHTML += html;
+        }
+    }
+
+    // ============================================
+    // LIMPIAR URL TEMPORAL AL SALIR
+    // ============================================
+
+    window.addEventListener("beforeunload", () => {
+
+        if (currentVideoObjectUrl) {
+            URL.revokeObjectURL(currentVideoObjectUrl);
         }
 
-    </script>
+    });
+
+</script>
+
 
 </body>
 </html>

@@ -33,7 +33,6 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 
-from pydantic import BaseModel
 from passlib.context import CryptContext
 from jose import jwt
 
@@ -153,16 +152,16 @@ class UsuarioRegistro(BaseModel):
 
 
 class LoginSchema(BaseModel):
-    username: str
+    email: EmailStr
     password: str
 
 
 
-def buscar_cuenta_por_username(db, username):
+def buscar_cuenta_por_email(db, email):
 
     registro = (
-        db.query(AccountUsername)
-        .filter(AccountUsername.username == username)
+        db.query(AccountEmail)
+        .filter(AccountEmail.email == email)
         .first()
     )
 
@@ -365,11 +364,11 @@ def login(datos: LoginSchema):
     db = SessionLocal()
 
     try:
-        username = datos.username.strip().lower()
+        email = str(datos.email).strip().lower()
 
-        cuenta, account_type = buscar_cuenta_por_username(
+        cuenta, account_type = buscar_cuenta_por_email(
             db,
-            username
+            email
         )
 
         if (
@@ -382,13 +381,13 @@ def login(datos: LoginSchema):
         ):
             raise HTTPException(
                 status_code=401,
-                detail="Username o contraseña incorrectos."
+                detail="Correo electrónico o contraseña incorrectos."
             )
 
         access_token = create_access_token({
             "sub": str(cuenta.id),
             "account_type": account_type,
-            "username": username
+            "username": cuenta.username
         })
 
         return {
@@ -396,7 +395,7 @@ def login(datos: LoginSchema):
             "token_type": "bearer",
             "account_type": account_type,
             "account_id": str(cuenta.id),
-            "username": username
+            "username": cuenta.username
         }
 
     finally:
@@ -620,8 +619,8 @@ def procesar_y_renderizar_video(
 
     fps_output = fps if fps else 30.0
 
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-
+    fourcc = cv2.VideoWriter_fourcc(*"avc1")
+    
     out = cv2.VideoWriter(
         output_path,
         fourcc,
